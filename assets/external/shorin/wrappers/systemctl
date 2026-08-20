@@ -1,0 +1,6 @@
+#!/bin/sh
+if [ "${1:-}" = reboot ]; then
+  printf '%s\n' 'OneClickConfiguration: intercepted SHORiN automatic reboot; reboot is deferred until run state is saved.'
+  exit 0
+fi
+exec /usr/bin/systemctl "$@"

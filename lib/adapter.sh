@@ -171,6 +171,15 @@ occ_backup_system_file() {
   fi
 }
 
+occ_restore_system_file() {
+  system_path=$1
+  relative_path=${system_path#/}
+  backup_path="$OCC_BACKUP_DIR/$OCC_MODULE_ID/system/$relative_path"
+  if [ -f "$backup_path" ]; then
+    occ_sudo install -m 0644 "$backup_path" "$system_path"
+  fi
+}
+
 occ_set_system_key() {
   target_path=$1
   key_name=$2

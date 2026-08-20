@@ -79,7 +79,19 @@ func Build(system domain.System, modules []domain.Module, selected []string) (do
 	for id := range requested {
 		ids = append(ids, id)
 	}
-	sort.Strings(ids)
+	sort.Slice(ids, func(i, j int) bool {
+		left, right := byID[ids[i]].Order, byID[ids[j]].Order
+		if left == 0 {
+			left = 100
+		}
+		if right == 0 {
+			right = 100
+		}
+		if left == right {
+			return ids[i] < ids[j]
+		}
+		return left < right
+	})
 	for _, id := range ids {
 		if err := visit(id); err != nil {
 			return domain.Plan{}, err

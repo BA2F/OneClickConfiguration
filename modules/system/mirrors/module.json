@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "system.mirrors",
+  "name": "Asia/Shanghai 镜像测速与安全切换",
+  "description": "仅在 Asia/Shanghai 时区测速。Arch 使用 Reflector；Debian/Ubuntu 只替换已知官方源；Fedora 保留 metalink 并启用 fastestmirror；失败自动恢复原配置。macOS 不自动改 Homebrew 镜像。",
+  "category": "system",
+  "risk": "network",
+  "privilege": "mixed",
+  "failure_policy": "recoverable",
+  "default_selected": true,
+  "order": 10,
+  "platforms": ["arch", "debian", "ubuntu", "fedora", "macos"],
+  "provides": ["system.repositories.ready"],
+  "assets": [],
+  "adapters": {
+    "arch": "adapters/arch.sh",
+    "debian": "adapters/debian.sh",
+    "ubuntu": "adapters/debian.sh",
+    "fedora": "adapters/fedora.sh",
+    "macos": "adapters/macos.sh"
+  },
+  "timeout_seconds": 900
+}

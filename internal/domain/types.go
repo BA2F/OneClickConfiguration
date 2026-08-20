@@ -37,6 +37,9 @@ type Module struct {
 	FailurePolicy   string            `json:"failure_policy,omitempty"`
 	DefaultSelected bool              `json:"default_selected"`
 	SelectionGroup  string            `json:"selection_group,omitempty"`
+	Order           int               `json:"order,omitempty"`
+	Finalize        bool              `json:"finalize,omitempty"`
+	Interactive     bool              `json:"interactive,omitempty"`
 	ExperimentalOn  []string          `json:"experimental_on,omitempty"`
 	Platforms       []string          `json:"platforms"`
 	Requires        []string          `json:"requires,omitempty"`

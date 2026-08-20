@@ -54,6 +54,13 @@ Arch TUI 提供：
 
 调用前记录：来源、commit、校验值、用户选择和外层快照信息。SHORiN 接管终端后，本项目不模拟其内部进度；上游退出或自动重启后，根据运行记录恢复后续模块。
 
+当前实现提供两个互斥组件：
+
+- `external.shorin-fixed`：固定提交 `76feeb6`，固定 codeload 源码包 SHA-256，推荐。
+- `external.shorin-latest`：高级实验项，首次浅克隆 main 并立即记录实际 commit；后续重试复用运行目录，不再次漂移。
+
+两者都把交互输入和输出连接到当前终端，并同时保留外层日志。上游安装器最后的 `systemctl reboot` 由发行包内的最小 PATH wrapper 拦截，其余 `systemctl` 命令转交 `/usr/bin/systemctl`；主执行器先保存状态并标记 `waiting_for_reboot`，再由用户决定何时重启。该行为差异在计划和日志中明确展示。
+
 当默认 Terminal 同时选中时，明确说明 SHORiN 可能配置 Kitty + Fish，而本项目配置 Zsh + Ghostty + Starship。两者可并存，用户决定默认项。
 
 ## Vim/编辑器结论

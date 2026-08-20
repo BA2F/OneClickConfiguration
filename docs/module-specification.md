@@ -95,6 +95,8 @@ Shell 适配器不得把彩色人类文本作为唯一返回值。详细 stdout/
 
 互斥配置方案可以声明 `selection_group`。TUI 使用单选交互，`--select all` 只采用该组的默认成员；计划器仍以 `conflicts` 做最终安全检查，防止显式命令行同时选择冲突方案。
 
+`order` 只用于没有依赖关系的顶层组件优先级，不能越过 `requires`。`finalize: true` 让已成功 apply/verify 的组件在整次运行末尾获得一次反向顺序的 `finalize` 调用；当前用于 Snapper 收尾快照。`interactive: true` 让外部 TUI 同时连接用户终端与现场日志，普通适配器仍只写日志。
+
 ## 状态集合
 
 ```text

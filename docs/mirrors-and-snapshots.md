@@ -28,6 +28,15 @@
 - Fedora 与 Homebrew 使用各自适配器。
 - 镜像选择、测速结果和恢复文件进入运行记录。
 
+当前实现为 `system.mirrors` 默认组件，并由字体、Terminal、输入法前端等包安装组件依赖，确保它先执行：
+
+- Arch：备份 `mirrorlist`，Reflector 仅测试中国 HTTPS 镜像；刷新失败恢复原文件并以警告继续。
+- Debian/Ubuntu：对官方、清华和中科大 `InRelease` 做有限下载测速，只替换 sources 中可识别的官方 URI；`apt-get update` 失败立即恢复全部备份。
+- Fedora：保留官方 metalink 和签名策略，只在 `dnf.conf` 启用 `fastestmirror` 与并行下载。
+- macOS：默认不持久写入第三方 Homebrew 镜像变量。
+
+非 `Asia/Shanghai` 时区只验证包管理器，保持当前源。
+
 ## Btrfs 前置探测
 
 Snapper 模块只在探测确认后可选：
@@ -62,6 +71,8 @@ snapshots.boot-integration
 snapshots.ui
 └── Btrfs Assistant 等可选工具
 ```
+
+当前已实现 `snapshots.snapper` root 事务组件。它是显式可选项，不会因检测到 Btrfs 就自动修改文件系统。执行器支持模块 `finalize` 阶段：Snapper 在其他组件之前创建 `pre`，整次运行结束后根据全局结果创建 `post-success` 或 `post-partial`。如果 `/.snapshots` 已存在但 root 配置缺失，组件拒绝删除或接管该目录并保留现场。
 
 Snapper 核心、GRUB 集成和图形工具不能被当作一个不可分割安装步骤。
 

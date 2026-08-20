@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "external.shorin-latest",
+  "name": "SHORiN Arch 一键配置（上游最新版，高级）",
+  "description": "高级且不可复现：首次执行拉取当时上游 main 并记录 commit，重试复用该源码。SHORiN 可能配置 Kitty + Fish、Vim、快照、桌面和应用；外层延后自动重启。",
+  "category": "external",
+  "risk": "external",
+  "privilege": "system",
+  "failure_policy": "recoverable",
+  "default_selected": false,
+  "selection_group": "external.shorin",
+  "order": 200,
+  "interactive": true,
+  "experimental_on": ["arch"],
+  "platforms": ["arch"],
+  "provides": ["external.shorin.latest"],
+  "conflicts": ["external.shorin-fixed"],
+  "assets": ["external/shorin/wrappers/systemctl"],
+  "adapters": {"arch": "adapters/arch.sh"},
+  "timeout_seconds": 14400
+}

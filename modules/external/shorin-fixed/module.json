@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "external.shorin-fixed",
+  "name": "SHORiN Arch 一键配置（固定验证提交，推荐）",
+  "description": "运行独立的 SHORiN fzf 安装器，固定提交 76feeb6。上游还会配置 Kitty + Fish、Vim、快照、桌面和应用；可与本项目 Zsh + Ghostty + Starship 并存。外层延后自动重启并保留完整日志。",
+  "category": "external",
+  "risk": "external",
+  "privilege": "system",
+  "failure_policy": "recoverable",
+  "default_selected": false,
+  "selection_group": "external.shorin",
+  "order": 200,
+  "interactive": true,
+  "platforms": ["arch"],
+  "provides": ["external.shorin.fixed"],
+  "conflicts": ["external.shorin-latest"],
+  "assets": ["external/shorin/wrappers/systemctl"],
+  "adapters": {"arch": "adapters/arch.sh"},
+  "timeout_seconds": 14400
+}

@@ -10,7 +10,7 @@
   "default_selected": true,
   "experimental_on": ["debian", "ubuntu", "fedora"],
   "platforms": ["arch", "debian", "ubuntu", "fedora", "macos"],
-  "requires": ["font.terminal"],
+  "requires": ["system.repositories.ready", "font.terminal"],
   "provides": ["shell.zsh", "terminal.ghostty", "prompt.starship"],
   "assets": ["terminal/zsh/default", "terminal/ghostty/default", "terminal/starship/default"],
   "adapters": {

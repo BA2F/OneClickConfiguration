@@ -137,7 +137,7 @@ func executePlan(ctx context.Context, dataDir string, system domain.System, plan
 		defer sudoSession.Close()
 	}
 
-	executor := &runner.Executor{DataDir: dataDir, Out: stdout, Store: runStore}
+	executor := &runner.Executor{DataDir: dataDir, In: stdin, Out: stdout, Store: runStore}
 	runErr := executor.Execute(ctx, plan, dryRun)
 	result := runStore.State
 	if asJSON {

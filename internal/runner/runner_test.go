@@ -75,6 +75,43 @@ printf '%s\n' '{"status":"success","changed":false,"summary":"input method insta
 	}
 }
 
+func TestFinalizerRunsAfterOtherModules(t *testing.T) {
+	t.Setenv("OCC_STATE_DIR", t.TempDir())
+	scriptDir := t.TempDir()
+	finalizerScript := filepath.Join(scriptDir, "finalizer.sh")
+	otherScript := filepath.Join(scriptDir, "other.sh")
+	if err := os.WriteFile(finalizerScript, []byte(`#!/bin/sh
+case "$1" in
+  apply) printf '%s\n' first-apply >> "$OCC_TARGET_HOME/order" ;;
+  finalize) printf 'finalize-%s\n' "$OCC_RUN_OUTCOME" >> "$OCC_TARGET_HOME/order" ;;
+esac
+`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(otherScript, []byte("#!/bin/sh\n[ \"$1\" = apply ] && printf '%s\\n' second-apply >> \"$OCC_TARGET_HOME/order\"\nexit 0\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	home := t.TempDir()
+	system := domain.System{OS: "darwin", Distro: "macos", Arch: "arm64", TargetUser: "tester", TargetHome: home}
+	first := domain.Module{ID: "snapshot", Name: "Snapshot", Finalize: true, Dir: scriptDir, TimeoutSeconds: 2}
+	second := domain.Module{ID: "other", Name: "Other", Dir: scriptDir, TimeoutSeconds: 2}
+	plan := domain.Plan{CreatedAt: time.Now(), System: system, Selected: []string{"snapshot", "other"}, Items: []domain.PlanItem{{Module: first, Adapter: finalizerScript}, {Module: second, Adapter: otherScript}}}
+	store, err := state.New(system, plan.Selected, plan)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := (&Executor{DataDir: t.TempDir(), Out: &bytes.Buffer{}, Store: store}).Execute(context.Background(), plan, false); err != nil {
+		t.Fatal(err)
+	}
+	content, err := os.ReadFile(filepath.Join(home, "order"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(content) != "first-apply\nsecond-apply\nfinalize-success\n" {
+		t.Fatalf("unexpected execution order: %q", content)
+	}
+}
+
 func testPlan(t *testing.T, policy string) (domain.Plan, *state.Store) {
 	t.Helper()
 	t.Setenv("OCC_STATE_DIR", t.TempDir())

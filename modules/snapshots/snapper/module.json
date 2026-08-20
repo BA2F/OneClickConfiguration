@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "snapshots.snapper",
+  "name": "Btrfs + Snapper 前后事务快照",
+  "description": "仅适用于根文件系统已是 Btrfs 的 Arch、Debian 和 Fedora。安全创建/复用 root 配置，在其余组件前创建 pre 快照，整次运行结束后创建 post-success 或 post-partial 快照。不会重分区或删除既有 .snapshots。",
+  "category": "snapshots",
+  "risk": "filesystem",
+  "privilege": "system",
+  "failure_policy": "recoverable",
+  "default_selected": false,
+  "order": 20,
+  "finalize": true,
+  "platforms": ["arch", "debian", "fedora"],
+  "requires": ["system.repositories.ready"],
+  "provides": ["snapshot.transaction"],
+  "assets": [],
+  "adapters": {
+    "arch": "adapters/common.sh",
+    "debian": "adapters/common.sh",
+    "fedora": "adapters/common.sh"
+  },
+  "timeout_seconds": 1800
+}

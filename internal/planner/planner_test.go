@@ -41,6 +41,20 @@ func TestBuildRejectsUnsupportedPlatform(t *testing.T) {
 	}
 }
 
+func TestBuildHonorsModuleOrderWithoutBreakingDependencies(t *testing.T) {
+	late := module("late", nil, nil, nil)
+	late.Order = 200
+	early := module("early", nil, nil, nil)
+	early.Order = 10
+	plan, err := Build(system(), []domain.Module{late, early}, []string{"late", "early"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if plan.Items[0].Module.ID != "early" || plan.Items[1].Module.ID != "late" {
+		t.Fatalf("unexpected order: %#v", plan.Items)
+	}
+}
+
 func module(id string, requires, provides, conflicts []string) domain.Module {
 	return domain.Module{
 		Schema: 1, ID: id, Name: id, Category: "test", Platforms: []string{"macos"},

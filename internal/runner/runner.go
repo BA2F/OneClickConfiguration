@@ -19,6 +19,7 @@ import (
 
 type Executor struct {
 	DataDir string
+	In      io.Reader
 	Out     io.Writer
 	Store   *state.Store
 }
@@ -42,6 +43,7 @@ func (e *Executor) Execute(ctx context.Context, plan domain.Plan, dryRun bool) e
 	failed := map[string]bool{}
 	failedIDs := make([]string, 0)
 	fatalFailure := false
+	finalizers := make([]domain.PlanItem, 0)
 	providers := map[string]string{}
 	for _, item := range plan.Items {
 		for _, capability := range item.Module.Provides {
@@ -84,7 +86,7 @@ func (e *Executor) Execute(ctx context.Context, plan domain.Plan, dryRun bool) e
 			moduleState.Phase = phase
 			_ = e.Store.SetModule(moduleState)
 			fmt.Fprintf(e.Out, "  - %s\n", phase)
-			phaseResult, err := e.runPhase(ctx, plan.System, item, phase, logPath)
+			phaseResult, err := e.runPhase(ctx, plan.System, item, phase, logPath, "")
 			if err != nil {
 				phaseErr = fmt.Errorf("%s: %w", phase, err)
 				break
@@ -147,10 +149,60 @@ func (e *Executor) Execute(ctx context.Context, plan domain.Plan, dryRun bool) e
 		if err := e.Store.SetModule(moduleState); err != nil {
 			return err
 		}
+		if phaseErr == nil && !dryRun && item.Module.Finalize {
+			finalizers = append(finalizers, item)
+		}
 		if phaseErr != nil {
 			if err := e.Store.WriteError(moduleState); err != nil {
 				return err
 			}
+		}
+	}
+
+	for index := len(finalizers) - 1; index >= 0; index-- {
+		item := finalizers[index]
+		moduleState := e.Store.State.Modules[item.Module.ID]
+		moduleState.Phase = "finalize"
+		fmt.Fprintf(e.Out, "\n==> %s (finalize)\n", item.Module.Name)
+		outcome := "success"
+		if len(failedIDs) > 0 {
+			outcome = "partial"
+		}
+		phaseResult, err := e.runPhase(ctx, plan.System, item, "finalize", moduleState.LogPath, outcome)
+		if err != nil {
+			moduleState.Error = "finalize: " + err.Error()
+			moduleState.Summary = "finalizer failed; pre-change state remains recorded"
+			moduleState.EndedAt = time.Now()
+			moduleState.DurationMillis = moduleState.EndedAt.Sub(moduleState.StartedAt).Milliseconds()
+			var adapterErr AdapterError
+			if errors.As(err, &adapterErr) {
+				moduleState.ExitCode = adapterErr.Code
+			}
+			if item.Module.FailurePolicy == "fatal" {
+				moduleState.Status = domain.StatusFailedFatal
+			} else {
+				moduleState.Status = domain.StatusFailedRecoverable
+			}
+			failedIDs = append(failedIDs, item.Module.ID)
+			fmt.Fprintf(e.Out, "  [failed] finalize: %v\n", err)
+			_ = e.Store.WriteError(moduleState)
+		} else {
+			if phaseResult.Changed != nil {
+				moduleState.Changed = moduleState.Changed || *phaseResult.Changed
+			}
+			if phaseResult.Summary != "" {
+				moduleState.Summary = phaseResult.Summary
+			}
+			moduleState.Warnings = append(moduleState.Warnings, phaseResult.Warnings...)
+			moduleState.NeedsRelogin = moduleState.NeedsRelogin || phaseResult.NeedsRelogin
+			moduleState.NeedsReboot = moduleState.NeedsReboot || phaseResult.NeedsReboot
+			moduleState.EndedAt = time.Now()
+			moduleState.DurationMillis = moduleState.EndedAt.Sub(moduleState.StartedAt).Milliseconds()
+			moduleState.Status = resultStatus(moduleState)
+			fmt.Fprintln(e.Out, "  [ok] finalizer completed")
+		}
+		if err := e.Store.SetModule(moduleState); err != nil {
+			return err
 		}
 	}
 	if err := e.Store.Complete(); err != nil {
@@ -163,7 +215,7 @@ func (e *Executor) Execute(ctx context.Context, plan domain.Plan, dryRun bool) e
 	return nil
 }
 
-func (e *Executor) runPhase(parent context.Context, system domain.System, item domain.PlanItem, phase, logPath string) (domain.PhaseResult, error) {
+func (e *Executor) runPhase(parent context.Context, system domain.System, item domain.PlanItem, phase, logPath, outcome string) (domain.PhaseResult, error) {
 	timeout := item.Module.TimeoutSeconds
 	if timeout <= 0 {
 		timeout = 1800
@@ -176,13 +228,19 @@ func (e *Executor) runPhase(parent context.Context, system domain.System, item d
 		return domain.PhaseResult{}, err
 	}
 	defer logFile.Close()
-	writer := io.MultiWriter(logFile)
+	var writer io.Writer = logFile
+	if item.Module.Interactive {
+		writer = io.MultiWriter(logFile, e.Out)
+	}
 	fmt.Fprintf(writer, "\n[%s] phase=%s adapter=%s\n", time.Now().Format(time.RFC3339), phase, item.Adapter)
 
 	command := exec.CommandContext(ctx, "/bin/sh", item.Adapter, phase)
 	command.Dir = item.Module.Dir
 	command.Stdout = writer
 	command.Stderr = writer
+	if item.Module.Interactive {
+		command.Stdin = e.In
+	}
 	executable, _ := os.Executable()
 	resultPath := filepath.Join(e.Store.RunDir, "results", item.Module.ID+"."+phase+".json")
 	_ = os.Remove(resultPath)
@@ -207,6 +265,7 @@ func (e *Executor) runPhase(parent context.Context, system domain.System, item d
 		"OCC_BACKUP_DIR="+filepath.Join(e.Store.RunDir, "backups"),
 		"OCC_CHANGE_MANIFEST="+filepath.Join(e.Store.RunDir, "changes", "manifest.json"),
 		"OCC_RESULT_FILE="+resultPath,
+		"OCC_RUN_OUTCOME="+outcome,
 	)
 	if err := command.Run(); err != nil {
 		if ctx.Err() == context.DeadlineExceeded {
@@ -232,6 +291,19 @@ func (e *Executor) runPhase(parent context.Context, system domain.System, item d
 		return result, AdapterError{Code: 1, Message: "adapter reported " + string(result.Status)}
 	}
 	return result, nil
+}
+
+func resultStatus(moduleState domain.ModuleState) domain.Status {
+	switch {
+	case moduleState.NeedsReboot:
+		return domain.StatusWaitingReboot
+	case moduleState.NeedsRelogin:
+		return domain.StatusWaitingRelogin
+	case len(moduleState.Warnings) > 0:
+		return domain.StatusSuccessWithWarnings
+	default:
+		return domain.StatusSuccess
+	}
 }
 
 func blockedBy(module domain.Module, failed map[string]bool, providers map[string]string) bool {
