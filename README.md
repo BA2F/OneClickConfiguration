@@ -1,6 +1,6 @@
 # OneClickConfiguration
 
-面向 Arch Linux、Debian、Ubuntu、Fedora 和 macOS 的新系统初始化与桌面配置工具。目前处于架构设计阶段，尚未提供可执行安装器。
+面向 Arch Linux、Debian、Ubuntu、Fedora 和 macOS 的新系统初始化与桌面配置工具。目前是可运行的早期开发版：Go/Bubble Tea 编排器、TUI、执行计划、错误隔离、恢复入口，以及字体和默认 Terminal 组件已经落地；输入法、快照、Niri/DMS、镜像和 SHORiN 外部集成仍在实现。
 
 项目目标是通过美观的 TUI 生成可审查的执行计划，让用户自行勾选字体、终端、输入法、快照、桌面环境和应用配置；执行过程必须支持日志、配置备份、错误隔离、断点续跑、单模块重试和脱敏 AI 诊断包。
 
@@ -32,6 +32,26 @@
 - [上游调研来源](./research/SOURCES.md)
 - [架构决策记录](./docs/adr/)
 
+## 开发运行
+
+从源码运行需要 Go 1.24 或更新版本；未来 release 使用预编译程序，目标机器无需 Go。
+
+```sh
+go run ./cmd/oneclick --list
+go run ./cmd/oneclick --select default --plan
+go run ./cmd/oneclick --select default --dry-run
+go run ./cmd/oneclick
+```
+
+`--apply` 和 TUI 的执行确认会安装软件并修改配置；在虚拟机和测试机验证完成前不要在重要生产环境使用。恢复命令：
+
+```sh
+oneclick retry "/path/to/run" <module-id> [--dry-run]
+oneclick resume "/path/to/run" [--dry-run]
+oneclick diagnose "/path/to/run"
+oneclick bundle "/path/to/run" [output.tar.gz]
+```
+
 ## 当前范围
 
-当前工作只确认架构、模块接口和平台策略。所有平台支持状态、最低版本、包名映射及外部资源校验值，都必须在实现和虚拟机验证后才能标记为稳定。
+当前代码已经能生成真实跨平台计划并执行基础组件，但“目标稳定”仍是设计目标。所有平台支持状态、最低版本、包名映射及外部资源校验值，都必须经过对应发行版虚拟机或真机验证后才能正式标记稳定。

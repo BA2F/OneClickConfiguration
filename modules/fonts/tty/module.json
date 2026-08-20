@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "fonts.tty",
+  "name": "Linux TTY Terminus 字体",
+  "description": "安装 Terminus 控制台字体并以保留其他设置的方式配置 Linux TTY。",
+  "category": "fonts",
+  "risk": "system-package",
+  "privilege": "system",
+  "failure_policy": "recoverable",
+  "default_selected": true,
+  "platforms": ["arch", "debian", "ubuntu", "fedora"],
+  "requires": ["fonts.base"],
+  "provides": ["font.tty"],
+  "adapters": {
+    "arch": "adapters/arch.sh",
+    "debian": "adapters/debian.sh",
+    "ubuntu": "adapters/debian.sh",
+    "fedora": "adapters/fedora.sh"
+  },
+  "timeout_seconds": 600
+}

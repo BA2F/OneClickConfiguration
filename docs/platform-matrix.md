@@ -26,6 +26,18 @@
 
 所有“目标稳定”都表示设计目标，而不是当前已有可用代码。
 
+## 当前实现状态（2026-08-20）
+
+| 组件 | Arch | Debian | Ubuntu | Fedora | macOS |
+|---|---|---|---|---|---|
+| 系统诊断/计划/恢复 | 已实现，待 VM | 已实现，待 VM | 已实现，待 VM | 已实现，待 VM | 本机 dry-run 已验证 |
+| 字体 + Fontconfig | 已实现，待 VM | 已实现，待 VM | 已实现，待 VM | 已实现，待 VM | Homebrew 探测已验证 |
+| Linux TTY | 已实现，待 VM | 已实现，待 VM | 已实现，待 VM | 已实现，待 VM | 不适用 |
+| Zsh + Starship 配置 | 已实现，待 VM | 已实现，待 VM | 已实现，待 VM | 已实现，待 VM | dry-run 已验证 |
+| Ghostty 安装 | Arch `extra`，待 VM | 官网收录社区 `.deb`，实验性 | 仓库优先/官网收录社区 `.deb` 回退，实验性 | 官网收录 COPR，实验性 | Homebrew cask，待 apply 验证 |
+
+Linux Nerd Font 和缺少仓库包时的 Starship 使用固定 release 及 SHA-256。Debian/Ubuntu 社区 Ghostty `.deb` 同样固定版本与 SHA-256，不执行浮动 `HEAD` 管道脚本。锁定值在 `locks/downloads.env`。
+
 ## 统一默认项
 
 ### Terminal

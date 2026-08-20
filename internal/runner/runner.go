@@ -159,11 +159,14 @@ func (e *Executor) runPhase(parent context.Context, system domain.System, item d
 	command.Dir = item.Module.Dir
 	command.Stdout = writer
 	command.Stderr = writer
+	executable, _ := os.Executable()
 	command.Env = append(os.Environ(),
 		"OCC_MODULE_ID="+item.Module.ID,
 		"OCC_PLATFORM="+system.PlatformKey(),
 		"OCC_OS="+system.OS,
 		"OCC_DISTRO="+system.Distro,
+		"OCC_VERSION="+system.Version,
+		"OCC_CODENAME="+system.Codename,
 		"OCC_ARCH="+system.Arch,
 		"OCC_TIMEZONE="+system.Timezone,
 		"OCC_DESKTOP="+system.Desktop,
@@ -173,6 +176,10 @@ func (e *Executor) runPhase(parent context.Context, system domain.System, item d
 		"OCC_TARGET_HOME="+system.TargetHome,
 		"OCC_DATA_DIR="+e.DataDir,
 		"OCC_ASSET_DIR="+filepath.Join(e.DataDir, "assets"),
+		"OCC_EXECUTABLE="+executable,
+		"OCC_RUN_DIR="+e.Store.RunDir,
+		"OCC_BACKUP_DIR="+filepath.Join(e.Store.RunDir, "backups"),
+		"OCC_CHANGE_MANIFEST="+filepath.Join(e.Store.RunDir, "changes", "manifest.json"),
 	)
 	if err := command.Run(); err != nil {
 		if ctx.Err() == context.DeadlineExceeded {

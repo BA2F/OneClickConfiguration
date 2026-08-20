@@ -11,6 +11,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/BA2F/OneClickConfiguration/internal/assets"
 	"github.com/BA2F/OneClickConfiguration/internal/catalog"
 	"github.com/BA2F/OneClickConfiguration/internal/detect"
 	"github.com/BA2F/OneClickConfiguration/internal/domain"
@@ -34,6 +35,8 @@ type options struct {
 func Run(ctx context.Context, args []string, version string, stdin io.Reader, stdout, stderr io.Writer) error {
 	if len(args) > 0 {
 		switch args[0] {
+		case "internal":
+			return runInternal(args[1:], stdout, stderr)
 		case "retry", "resume", "diagnose":
 			return runRecovery(ctx, args[0], args[1:], stdin, stdout, stderr)
 		case "bundle":
@@ -87,6 +90,32 @@ func Run(ctx context.Context, args []string, version string, stdin io.Reader, st
 
 	dryRun := action == tui.ActionDryRun
 	return executePlan(ctx, dataDir, system, plan, dryRun, opts.json, nil, stdin, stdout, stderr)
+}
+
+func runInternal(args []string, stdout, stderr io.Writer) error {
+	if len(args) == 0 || args[0] != "deploy" {
+		return errors.New("unknown internal command")
+	}
+	var request assets.Request
+	flags := flag.NewFlagSet("internal deploy", flag.ContinueOnError)
+	flags.SetOutput(stderr)
+	flags.StringVar(&request.Source, "source", "", "asset source")
+	flags.StringVar(&request.Target, "target", "", "deployment target")
+	flags.StringVar(&request.Mode, "mode", "overlay", "deployment mode")
+	flags.StringVar(&request.ModuleID, "module", "", "module ID")
+	flags.StringVar(&request.TargetHome, "home", "", "target home")
+	flags.StringVar(&request.AssetRoot, "asset-root", "", "allowed asset root")
+	flags.StringVar(&request.BackupRoot, "backup-root", "", "backup root")
+	flags.StringVar(&request.ManifestPath, "manifest", "", "change manifest")
+	flags.BoolVar(&request.Tree, "tree", false, "deploy a directory tree")
+	if err := flags.Parse(args[1:]); err != nil {
+		return err
+	}
+	changes, err := assets.Deploy(request)
+	if err != nil {
+		return err
+	}
+	return writeJSON(stdout, changes)
 }
 
 func executePlan(ctx context.Context, dataDir string, system domain.System, plan domain.Plan, dryRun, asJSON bool, recovery any, stdin io.Reader, stdout, stderr io.Writer) error {

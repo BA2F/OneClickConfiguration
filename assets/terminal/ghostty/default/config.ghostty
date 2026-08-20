@@ -1,0 +1,11 @@
+# OneClickConfiguration default Ghostty appearance.
+font-family = JetBrainsMono Nerd Font
+font-size = 13
+theme = Catppuccin Frappe
+background-opacity = 0.96
+background-blur = true
+window-decoration = auto
+shell-integration = detect
+shell-integration-features = cursor,sudo,title
+copy-on-select = clipboard
+confirm-close-surface = false

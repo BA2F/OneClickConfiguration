@@ -75,6 +75,16 @@ Zsh + Ghostty + Starship
 
 推荐让用户 `.zshrc` 只包含一个受管理引用，实际别名、插件初始化和 Starship 初始化放入项目资产目录。Ghostty 和 Starship 是否支持安全 include、应采用 overlay 还是备份替换，需要在对应版本验证后记录，不能预先假定。
 
+首个实现已经确定以下路径和部署模式：
+
+- `.zshrc` 使用 `managed-block`，仅维护 `OneClickConfiguration:terminal.zsh-ghostty-starship` 标记区块，区块加载 `~/.config/oneclick/zsh/init.zsh`。
+- Zsh 实际外观/行为资产使用 `overlay` 部署到 `~/.config/oneclick/zsh/init.zsh`。
+- Starship 使用 `overlay` 部署到 `~/.config/starship.toml`。
+- Linux Ghostty 使用当前默认文件名 `~/.config/ghostty/config.ghostty`。
+- macOS Ghostty 使用 `~/Library/Application Support/com.mitchellh.ghostty/config.ghostty`。
+
+Go 配置部署器只允许从发行包 `assets/` 读取，并只允许写入已解析的目标用户家目录。写入前会解析符号链接，拒绝通过 `~/.config` 等链接逃逸到家目录之外；现有文件变更前进入本次运行的 `backups/`，哈希和动作追加到 `changes/manifest.json`。重复部署相同内容返回 `unchanged`，不会重复追加 `.zshrc` 区块。
+
 资产必须使用已安装并验证过的字体名称。默认终端字体为 JetBrains Mono Nerd Font；如果用户保留原 Ghostty 配置，则不强制改字体。
 
 ## 字体资产

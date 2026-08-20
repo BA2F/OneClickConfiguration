@@ -1,0 +1,75 @@
+"$schema" = "https://starship.rs/config-schema.json"
+
+add_newline = true
+command_timeout = 800
+scan_timeout = 30
+palette = "oneclick"
+
+format = """
+$os$username$hostname$directory$git_branch$git_status$fill$cmd_duration$time
+$character"""
+
+[palettes.oneclick]
+rosewater = "#f5e0dc"
+peach = "#fab387"
+green = "#a6e3a1"
+blue = "#89b4fa"
+mauve = "#cba6f7"
+text = "#cdd6f4"
+surface = "#45475a"
+red = "#f38ba8"
+
+[os]
+disabled = false
+style = "bold mauve"
+
+[os.symbols]
+Arch = " "
+Debian = " "
+Fedora = " "
+Macos = " "
+Ubuntu = " "
+
+[username]
+show_always = false
+style_user = "bold blue"
+format = "[$user]($style) "
+
+[hostname]
+ssh_only = true
+style = "bold peach"
+format = "[@$hostname]($style) "
+
+[directory]
+style = "bold blue"
+truncation_length = 4
+truncate_to_repo = false
+read_only = " 󰌾"
+
+[git_branch]
+symbol = " "
+style = "bold mauve"
+format = "on [$symbol$branch]($style) "
+
+[git_status]
+style = "bold red"
+format = "([$all_status$ahead_behind]($style) )"
+
+[fill]
+symbol = " "
+
+[cmd_duration]
+min_time = 1000
+style = "peach"
+format = "took [$duration]($style) "
+
+[time]
+disabled = false
+time_format = "%H:%M"
+style = "surface"
+format = "[$time]($style)"
+
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"
+vimcmd_symbol = "[❮](bold blue)"

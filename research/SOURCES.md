@@ -59,6 +59,18 @@
 - [systemd-vconsole-setup](https://man.archlinux.org/man/systemd-vconsole-setup.8)
 - [Debian console-setup](https://manpages.debian.org/trixie/console-setup/console-setup.5.en.html)
 
+## 实现期新增核对（2026-08-20）
+
+- [Ghostty Binaries and Packages](https://ghostty.org/docs/install/binary)：确认 macOS 官方二进制/Homebrew、Arch `extra`，以及官网收录的 Snap、Fedora COPR 和 Ubuntu/Debian 社区构建渠道。Ghostty 官方只直接发布 macOS 预编译包。
+- [Ghostty Configuration](https://ghostty.org/docs/config) 与 [Option Reference](https://ghostty.org/docs/config/reference)：确认 `config.ghostty`、字体、主题、透明度、剪贴板和 shell integration 资产语法。
+- [Starship Configuration](https://starship.rs/config/)：确认 `starship.toml` schema、palette、format 和模块字段。
+- [Starship v1.26.0](https://github.com/starship/starship/releases/tag/v1.26.0)：锁定 Linux amd64/arm64 musl 二进制及发布资产 SHA-256。
+- [Nerd Fonts v3.5.0](https://github.com/ryanoasis/nerd-fonts/releases/tag/v3.5.0)：锁定 JetBrainsMono `tar.xz` 及发布资产 SHA-256。
+- [mkasberg/ghostty-ubuntu](https://github.com/mkasberg/ghostty-ubuntu)：核对提交 `6e93ad7bb4994e02c8fc18ab2e64c9d5ba8cece9`。官网列出的浮动安装脚本最终下载最新 `.deb`；本项目没有复制或直接执行该脚本，而是固定其 `1.3.1-0-ppa2` 发布资产及各平台 SHA-256。该社区仓库未提供独立 LICENSE 文件，所以只把它作为下载渠道参考，不复制其源码。
+- [Fedora Terminus](https://packages.fedoraproject.org/pkgs/terminus-fonts/terminus-fonts-console/)、[Font Awesome](https://packages.fedoraproject.org/pkgs/fontawesome-fonts/fontawesome-fonts-all/) 和 [JetBrains Mono](https://packages.fedoraproject.org/pkgs/jetbrains-mono-fonts/jetbrains-mono-fonts-all/)：核对 Fedora 包名。
+
+实现期下载锁位于 `locks/downloads.env`。更新锁必须同时更新版本、URL、SHA-256、读取日期并重新运行静态测试；不得只把 URL 改回 `latest`。
+
 ## 更新规则
 
 - 重新分析上游时追加新提交和结论，不静默替换旧记录。

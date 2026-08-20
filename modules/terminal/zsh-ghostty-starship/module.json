@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "terminal.zsh-ghostty-starship",
+  "name": "Zsh + Ghostty + Starship",
+  "description": "安装默认终端栈，安全合并 Zsh 入口，并部署独立的 Ghostty 与 Starship 美化资产。Debian/Ubuntu/Fedora 的 Ghostty 渠道为实验性。",
+  "category": "terminal",
+  "risk": "system-package",
+  "privilege": "mixed",
+  "failure_policy": "recoverable",
+  "default_selected": true,
+  "experimental_on": ["debian", "ubuntu", "fedora"],
+  "platforms": ["arch", "debian", "ubuntu", "fedora", "macos"],
+  "requires": ["font.terminal"],
+  "provides": ["shell.zsh", "terminal.ghostty", "prompt.starship"],
+  "assets": ["terminal/zsh/default", "terminal/ghostty/default", "terminal/starship/default"],
+  "adapters": {
+    "arch": "adapters/arch.sh",
+    "debian": "adapters/debian.sh",
+    "ubuntu": "adapters/debian.sh",
+    "fedora": "adapters/fedora.sh",
+    "macos": "adapters/macos.sh"
+  },
+  "timeout_seconds": 1800
+}
