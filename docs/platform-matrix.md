@@ -38,6 +38,7 @@
 | Fcitx5/鼠须管前端 | 已实现，待 VM | 已实现，待 VM | 已实现，待 VM | 已实现，待 VM | Homebrew 探测已验证 |
 | 三种 Rime 方案 | 已实现，待真机 | 已实现，待真机 | 已实现，待真机 | 已实现，待真机 | 已实现，待 apply |
 | 桌面会话/Chromium 兼容 | 已实现，待各桌面 | 已实现，待各桌面 | 已实现，待各桌面 | 已实现，待各桌面 | 不适用 Linux 变量 |
+| Niri + DMS | 交给 SHORiN 外部模块 | 固定源码内部组件，待复验 | 26.04+ 实验性 | COPR 实验性 | 不适用 |
 
 Linux Nerd Font 和缺少仓库包时的 Starship 使用固定 release 及 SHA-256。Debian/Ubuntu 社区 Ghostty `.deb` 同样固定版本与 SHA-256，不执行浮动 `HEAD` 管道脚本。锁定值在 `locks/downloads.env`。
 

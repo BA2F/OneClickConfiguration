@@ -188,7 +188,10 @@ func runRecovery(ctx context.Context, command string, args []string, stdin io.Re
 		dryRun = true
 	case "resume":
 		for id, module := range previous.State.Modules {
-			if module.Status != domain.StatusSuccess && module.Status != domain.StatusSuccessWithWarnings {
+			if module.Status != domain.StatusSuccess &&
+				module.Status != domain.StatusSuccessWithWarnings &&
+				module.Status != domain.StatusWaitingRelogin &&
+				module.Status != domain.StatusWaitingReboot {
 				selected = append(selected, id)
 			}
 		}
@@ -376,6 +379,12 @@ func printResult(out io.Writer, result domain.RunState, runDir string) {
 	}
 	sort.Strings(statuses)
 	fmt.Fprintf(out, "\n运行结束：%s\n", strings.Join(statuses, ", "))
+	if counts[domain.StatusWaitingRelogin] > 0 {
+		fmt.Fprintln(out, "下一步：请注销并重新登录，使桌面会话、输入法或用户服务配置生效。")
+	}
+	if counts[domain.StatusWaitingReboot] > 0 {
+		fmt.Fprintln(out, "下一步：运行状态已保存，请在方便时重启系统。")
+	}
 	fmt.Fprintf(out, "现场记录：%s\n", runDir)
 }
 

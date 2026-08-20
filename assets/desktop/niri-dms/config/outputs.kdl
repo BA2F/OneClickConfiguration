@@ -1,0 +1,2 @@
+// OneClickConfiguration intentionally leaves outputs dynamic.
+// Add monitor-specific output blocks here after checking `niri msg outputs`.

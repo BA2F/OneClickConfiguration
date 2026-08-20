@@ -57,5 +57,13 @@ func TestRepositoryCatalogBuildsDefaultPlanForEveryPlatform(t *testing.T) {
 		if len(plan.Items) == 0 {
 			t.Errorf("%s default plan is empty", system.PlatformKey())
 		}
+		for _, module := range modules {
+			if !module.Supports(system.PlatformKey()) {
+				continue
+			}
+			if _, err := planner.Build(system, modules, []string{module.ID}); err != nil {
+				t.Errorf("%s plan for %s: %v", system.PlatformKey(), module.ID, err)
+			}
+		}
 	}
 }

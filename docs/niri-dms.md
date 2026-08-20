@@ -34,6 +34,15 @@ verify
 └── 重新登录后的实际会话烟雾测试
 ```
 
+当前实现为 `desktop.niri-dms` 可选组件：
+
+- Debian 12/13：固定 `debian-niri-setup@5fd9934` 的平台安装逻辑；Niri 源码固定 `v26.04`，不允许参考脚本重新 clone 浮动 main。
+- Ubuntu：仅接受官方当前覆盖范围内的 26.04+，通过 DMS 官方 Launchpad PPA，始终标记实验性。
+- Fedora：按 Niri/DMS 官方快速入门使用 `avengemedia/dms` COPR，始终标记实验性。
+- SHORiN 美化：运行时下载固定 `shorin-dms-niri@26a72af`，核对 SHA-256 后只提取 Niri 相关配置；不把上游 Kitty/Fish/Starship、Vim 或 Fcitx 用户目录带入本项目。
+
+三份固定源码包及哈希位于 `locks/downloads.env`。参考项目和 SHORiN DMS 仓库没有提供可识别的根目录许可证文件，因此本项目不复制并发布其文件；安装时由用户选择的模块下载固定上游资产并部署。
+
 ## 共存原则
 
 - 不把 Niri 写成 KDE 的 graphical-session 子会话。
@@ -43,11 +52,21 @@ verify
 - Portal 组合按 Niri 实际需求配置，避免多个后端同时争用。
 - xwayland-satellite 保留给 X11 应用、游戏和输入法回退。
 
+当前部署会先禁用 DMS 用户级通用 enable，再建立 `niri.service.wants/dms.service`；不会设置默认显示管理器或默认会话。niri 与 dms 的 systemd drop-in 只作用于对应服务，KDE/GNOME 不继承其 Qt/Wayland 变量。
+
 ## 配置来源
 
 `shorin-dms-niri` 提供 Niri、DMS、Kitty、Fish、Starship、Fcitx5、Vim、GTK、Thunar、Fuzzel、btop、cava、mpv 和其他桌面资产。内部模块只选取与 Niri/DMS 会话明确相关、许可证允许且经过平台验证的部分；Terminal 默认仍是本项目的 Zsh + Ghostty + Starship。
 
 复制的资产必须进入本项目 `assets/`，记录来源提交、修改和许可证。不能在运行时从浮动 main 分支直接覆盖用户配置。
+
+由于上游资产许可状态不足以直接再分发，当前发行包只包含本项目原创的 systemd drop-in、动态输出模板和使用说明。固定上游 Niri 配置在运行时下载并经以下确定转换后，交给通用资产部署器逐文件备份和 overlay：
+
+- 禁用重复的 DMS/Fcitx、portal-gnome、dsearch、xhost 和 Arch 专用 clipsync 自启。
+- DMS 只交给 systemd 的 niri wants 启动。
+- Kitty 快捷键切换为 Ghostty。
+- 注释 quicksave/quickload、niri-sidebar、shorin-screenrec-menu 等未安装的 Arch 专用快捷键。
+- 清空硬编码显示器输出，DMS colors 使用 optional include。
 
 ## 输入法
 

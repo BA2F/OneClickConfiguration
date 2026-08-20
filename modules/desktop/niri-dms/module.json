@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "desktop.niri-dms",
+  "name": "Niri + DMS（独立会话与 SHORiN 美化）",
+  "description": "安装 Niri 与 DMS，部署固定提交的 SHORiN Niri 美化，并只把 DMS 绑定到 niri.service。Debian 参考已验证项目；Ubuntu 仅支持 26.04+ 且实验性；Fedora 使用官方文档列出的 COPR 且实验性。不会接管 KDE/GNOME 默认会话。",
+  "category": "desktop",
+  "risk": "system-package",
+  "privilege": "mixed",
+  "failure_policy": "recoverable",
+  "default_selected": false,
+  "order": 150,
+  "experimental_on": ["ubuntu", "fedora"],
+  "platforms": ["debian", "ubuntu", "fedora"],
+  "requires": ["system.repositories.ready", "font.terminal", "terminal.ghostty", "input.desktop.integration"],
+  "provides": ["desktop.niri", "desktop.dms"],
+  "assets": ["desktop/niri-dms"],
+  "adapters": {
+    "debian": "adapters/debian.sh",
+    "ubuntu": "adapters/ubuntu.sh",
+    "fedora": "adapters/fedora.sh"
+  },
+  "timeout_seconds": 14400
+}

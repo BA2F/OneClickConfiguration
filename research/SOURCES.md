@@ -73,6 +73,10 @@
 - [万象拼音](https://github.com/amzxyz/rime-wanxiang)：固定标准版 `v17.5.4` 发布资产，许可证 CC-BY-4.0；全拼与小鹤双拼通过上游 `wanxiang_algebra` patch 切换。
 - [万象语法模型](https://github.com/amzxyz/RIME-LMDG/releases)：固定 LTS `wanxiang-lts-zh-hans.gram`，约 401 MiB。
 - [雾凇拼音](https://github.com/iDvel/rime-ice)：固定提交 `c398c0d4526b012cb3b306f792089abed13e0413`，许可证 GPL-3.0-only，并按上游 recipe 接入万象语法模型。
+- [Niri v26.04](https://github.com/niri-wm/niri/releases/tag/v26.04)：Debian 源码回退固定到该版本及源码包 SHA-256；Niri 为 GPL-3.0-or-later。
+- [Niri Getting Started](https://github.com/niri-wm/niri/wiki/Getting-Started)：核对 Fedora COPR 与 Ubuntu PPA 的 Niri + DMS 快速安装渠道。
+- [DMS Installation](https://github.com/AvengeMedia/DankLinux-Docs/blob/master/docs/dankmaterialshell/installation.mdx)：核对 Fedora、Debian 与 Ubuntu 当前包渠道和最低支持范围。
+- `debian-niri-setup@5fd9934` 源码包 SHA-256 为 `ee1cb6c…083e`；`shorin-dms-niri@26a72af` 为 `2d0420d…e884`。两仓库根目录未发现 LICENSE，本项目因此不把其文件直接打入发行包，仅由用户选择模块后固定下载和转换。
 
 实现期下载锁位于 `locks/downloads.env`。更新锁必须同时更新版本、URL、SHA-256、读取日期并重新运行静态测试；不得只把 URL 改回 `latest`。
 
