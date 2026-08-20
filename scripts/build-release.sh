@@ -31,6 +31,7 @@ for target in linux-amd64 linux-arm64 macos-amd64 macos-arm64; do
   mkdir -p "$package_root/bin"
   cp -R "$project_dir/assets" "$project_dir/modules" "$project_dir/lib" "$project_dir/locks" "$package_root/"
   cp "$project_dir/README.md" "$package_root/README.md"
+  cp "$project_dir/LICENSE" "$project_dir/THIRD_PARTY_NOTICES.md" "$package_root/"
   printf '%s\n' "$version" > "$package_root/VERSION"
   (cd "$project_dir" && CGO_ENABLED=0 GOOS="$go_os" GOARCH="$target_arch" \
     go build -trimpath -ldflags "-s -w -X main.version=$version" -o "$package_root/bin/oneclick" ./cmd/oneclick)

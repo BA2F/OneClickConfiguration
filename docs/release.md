@@ -10,7 +10,7 @@
 - `oneclick-macos-arm64.tar.gz`
 - `checksums.txt`
 
-每个压缩包包含 `bin/oneclick`、`modules/`、`assets/`、`lib/`、`locks/`、`README.md` 和 `VERSION`。Go 只用于构建，目标机器不需要 Go 运行时或系统动态库。
+每个压缩包包含 `bin/oneclick`、`modules/`、`assets/`、`lib/`、`locks/`、`README.md`、`LICENSE`、`THIRD_PARTY_NOTICES.md` 和 `VERSION`。Go 只用于构建，目标机器不需要 Go 运行时或系统动态库。
 
 本地构建：
 
@@ -29,6 +29,8 @@
 2. 工作区 `dist/` 中已构建并带校验文件的发布包；
 3. 开发工作区且本机有 Go 时临时编译；
 4. 指定镜像、指定 GitHub Release 或 GitHub 最新 Release。
+
+公开测试阶段，源码仓库的 `PREVIEW_VERSION` 指向当前预发布标签，因此 clone 后直接运行也会取得预发布包。显式设置 `OCC_VERSION` 的优先级更高；正式版发布时可以移除预览指针，让默认路径回到 GitHub 最新正式 Release。
 
 下载路径先取得 `checksums.txt` 和单个平台压缩包，验证 SHA-256 后才解压。不会使用 `curl | sh`，也不会以 root 运行编排器。可复现部署使用：
 

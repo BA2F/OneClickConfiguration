@@ -16,7 +16,7 @@
 
 ## 阶段 0：契约与工程基础
 
-- 已确定项目名 `OneClickConfiguration` 与命令 `oneclick`；公开许可证仍由维护者决定。
+- 已确定项目名 `OneClickConfiguration`、命令 `oneclick` 和 AGPL-3.0-or-later 许可证。
 - 已建立 Go module、Bubble Tea TUI、四平台预编译 release 和校验引导。
 - 已落地模块 manifest 与标准结果协议。
 - 已实现系统探测、计划器、平台适配器、计划预览和 dry-run。

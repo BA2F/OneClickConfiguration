@@ -67,6 +67,10 @@ elif [ -n "$local_release_base" ]; then
   release_base=$local_release_base
 elif [ -n "${OCC_VERSION:-}" ]; then
   release_base="https://github.com/$REPOSITORY/releases/download/$OCC_VERSION"
+elif [ -f "$script_dir/PREVIEW_VERSION" ]; then
+  preview_version=$(sed -n '1p' "$script_dir/PREVIEW_VERSION")
+  case "$preview_version" in ''|*[!A-Za-z0-9._-]*|*..*) fail 'invalid PREVIEW_VERSION' ;; esac
+  release_base="https://github.com/$REPOSITORY/releases/download/$preview_version"
 else
   release_base="https://github.com/$REPOSITORY/releases/latest/download"
 fi
