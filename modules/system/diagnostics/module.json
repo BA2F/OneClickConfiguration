@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "system.diagnostics",
+  "name": "系统环境诊断",
+  "description": "记录系统、网络、桌面会话和基础工具状态，便于安装前检查与故障恢复。",
+  "category": "system",
+  "risk": "low",
+  "privilege": "none",
+  "default_selected": true,
+  "platforms": ["arch", "debian", "ubuntu", "fedora", "macos"],
+  "provides": ["diagnostics"],
+  "adapters": {
+    "arch": "adapters/common.sh",
+    "debian": "adapters/common.sh",
+    "ubuntu": "adapters/common.sh",
+    "fedora": "adapters/common.sh",
+    "macos": "adapters/common.sh"
+  },
+  "timeout_seconds": 60
+}

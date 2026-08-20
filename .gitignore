@@ -1,0 +1,12 @@
+.DS_Store
+
+# Go build and test output
+/bin/
+/build/
+/dist/
+*.test
+coverage.out
+
+# Local runtime and research checkouts
+/.tmp/
+/research/upstream/

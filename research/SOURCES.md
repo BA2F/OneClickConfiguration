@@ -1,0 +1,67 @@
+# 上游调研来源
+
+本文件记录架构讨论所依据的上游项目和当时分析的提交。`research/upstreams/` 可用于本地克隆和差异分析，但不应直接进入发行包；复制代码或资产前必须再次核对许可证和最新上游状态。
+
+## 1. SHORiN Arch Linux 指南
+
+- 仓库/文档：[SHORiN-KiWATA/Shorin-ArchLinux-Guide](https://github.com/SHORiN-KiWATA/Shorin-ArchLinux-Guide)
+- 目标文档：[一键配置桌面环境](https://github.com/SHORiN-KiWATA/Shorin-ArchLinux-Guide/blob/main/wiki/archlinux/%E4%B8%80%E9%94%AE%E9%85%8D%E7%BD%AE%E6%A1%8C%E9%9D%A2%E7%8E%AF%E5%A2%83.md)
+- 分析提交：`91d84cf`
+- 用途：理解 SHORiN Arch 安装流程、快照思路和用户说明。
+
+## 2. SHORiN Arch Setup
+
+- 仓库：[SHORiN-KiWATA/shorin-arch-setup](https://github.com/SHORiN-KiWATA/shorin-arch-setup)
+- 分析提交：`76feeb6`
+- 技术形态：Bash 引导 + Bash 主安装器 + fzf TUI。
+- 采用思想：阶段化、类别选择、镜像、快照、应用初始化、单包重试、失败清单。
+- 不直接采用：root 主流程、临时/永久 NOPASSWD、激进网络清理、无条件配置覆盖。
+- 集成策略：默认固定验证提交，高级选项使用上游最新版。
+
+## 3. Debian Niri Setup
+
+- 仓库：[Zetan0120/debian-niri-setup](https://github.com/Zetan0120/debian-niri-setup)
+- 分析提交：`5fd9934`
+- 用途：Debian 原生安装 Niri + DMS、独立 Niri 会话及对 SHORiN 配置的适配思路。
+- 结论：不能直接运行 Arch/pacman 专用的 SHORiN 安装器；应重新实现平台适配器。
+
+## 4. SHORiN DMS Niri
+
+- 仓库：[SHORiN-KiWATA/shorin-dms-niri](https://github.com/SHORiN-KiWATA/shorin-dms-niri)
+- 分析提交：`26a72af`
+- 用途：Niri/DMS、Kitty/Fish/Starship、Fcitx5、Vim、GTK、Thunar、Fuzzel、btop、cava、mpv 等配置资产参考。
+- 结论：只导入许可证允许且经过平台验证的资产；默认 Terminal 不随其改成 Kitty + Fish。
+
+## 5. Terminal Setup 上游
+
+- 仓库：[lewislulu/terminal-setup](https://github.com/lewislulu/terminal-setup)
+- 分析提交：`9e2c899`
+- 用途：macOS、Debian/Ubuntu、WSL 的 Ghostty + Zsh + Starship 安装与配置参考。
+- 结论：安装逻辑重新进入统一模块，个性化配置抽到独立资产。
+
+## 6. Terminal Setup Arch 扩展
+
+- 仓库：[BA2F/terminal-setup](https://github.com/BA2F/terminal-setup)
+- 分析提交：`fd50e593`（Arch 支持分支）
+- 备注：分析时默认 main 与上游版本一致，Arch 变更位于单独分支。
+- 用途：pacman/Arch 平台适配参考。
+
+## 外部资料
+
+输入法、Chrome/Chromium、Niri、TTY 与字体的具体兼容规则应优先依据项目官方文档和上游源码，并在实现时记录读取日期与适用版本。当前设计已参考：
+
+- [Fcitx5 Wayland 指南](https://fcitx-im.org/wiki/Using_Fcitx_5_on_Wayland/en)
+- [Fcitx5 设置指南](https://fcitx-im.org/wiki/Setup_Fcitx_5)
+- [Niri 集成文档](https://github.com/YaLTeR/niri/wiki/Integrating-niri)
+- [Chromium Ozone switches](https://chromium.googlesource.com/chromium/src/%2B/lkgr/ui/ozone/public/ozone_switches.cc)
+- [鼠须管](https://github.com/rime/squirrel)
+- [Debian Fcitx5](https://wiki.debian.org/I18n/Fcitx5)
+- [systemd-vconsole-setup](https://man.archlinux.org/man/systemd-vconsole-setup.8)
+- [Debian console-setup](https://manpages.debian.org/trixie/console-setup/console-setup.5.en.html)
+
+## 更新规则
+
+- 重新分析上游时追加新提交和结论，不静默替换旧记录。
+- 固定提交进入运行锁文件之前必须通过目标平台验证。
+- 上游 main 发生变化不自动改变默认安装版本。
+- 复制资产前记录许可证、原路径和本项目修改。
