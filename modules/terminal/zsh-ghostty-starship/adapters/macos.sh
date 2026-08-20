@@ -5,11 +5,11 @@ set -eu
 
 case "$1" in
   probe)
-    command -v brew >/dev/null || { printf 'Homebrew is required for macOS terminal installation\n' >&2; exit 1; }
+    occ_brew_path >/dev/null || { printf 'Homebrew is required for macOS terminal installation\n' >&2; exit 1; }
     ;;
   apply)
-    brew install starship zsh-autosuggestions zsh-syntax-highlighting zsh-completions
-    brew install --cask ghostty
+    occ_brew install starship zsh-autosuggestions zsh-syntax-highlighting zsh-completions
+    occ_brew install --cask ghostty
     if [ "${SHELL:-}" != /bin/zsh ]; then
       occ_sudo chsh -s /bin/zsh "$OCC_TARGET_USER"
     fi
@@ -17,7 +17,7 @@ case "$1" in
     ;;
   verify)
     command -v zsh >/dev/null
-    command -v starship >/dev/null
+    occ_brew list starship >/dev/null
     test -d /Applications/Ghostty.app
     occ_verify_terminal_config
     ;;

@@ -46,6 +46,23 @@ occ_load_locks() {
   . "$lock_file"
 }
 
+occ_brew_path() {
+  if command -v brew >/dev/null 2>&1; then
+    command -v brew
+  elif [ -x /opt/homebrew/bin/brew ]; then
+    printf '%s\n' /opt/homebrew/bin/brew
+  elif [ -x /usr/local/bin/brew ]; then
+    printf '%s\n' /usr/local/bin/brew
+  else
+    return 1
+  fi
+}
+
+occ_brew() {
+  brew_binary=$(occ_brew_path)
+  "$brew_binary" "$@"
+}
+
 occ_sha256() {
   if command -v sha256sum >/dev/null 2>&1; then
     sha256sum "$1" | awk '{print $1}'

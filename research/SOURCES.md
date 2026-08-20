@@ -62,6 +62,7 @@
 ## 实现期新增核对（2026-08-20）
 
 - [Ghostty Binaries and Packages](https://ghostty.org/docs/install/binary)：确认 macOS 官方二进制/Homebrew、Arch `extra`，以及官网收录的 Snap、Fedora COPR 和 Ubuntu/Debian 社区构建渠道。Ghostty 官方只直接发布 macOS 预编译包。
+- [Homebrew install](https://github.com/Homebrew/install)：macOS 缺失包管理器时使用官方安装器；当前固定提交 `cced90146ea6d3057c03a636b668fef177415eb3`，下载内容以 `locks/downloads.env` 的 SHA-256 校验后执行。
 - [Ghostty Configuration](https://ghostty.org/docs/config) 与 [Option Reference](https://ghostty.org/docs/config/reference)：确认 `config.ghostty`、字体、主题、透明度、剪贴板和 shell integration 资产语法。
 - [Starship Configuration](https://starship.rs/config/)：确认 `starship.toml` schema、palette、format 和模块字段。
 - [Starship v1.26.0](https://github.com/starship/starship/releases/tag/v1.26.0)：锁定 Linux amd64/arm64 musl 二进制及发布资产 SHA-256。

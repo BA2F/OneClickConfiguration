@@ -12,6 +12,7 @@
 | 能力 | Arch | Debian | Ubuntu | Fedora | macOS |
 |---|---|---|---|---|---|
 | 系统与架构检测 | 目标稳定 | 目标稳定 | 目标稳定 | 目标稳定 | 目标稳定 |
+| 包管理基础 | pacman | apt | apt | dnf | Homebrew（缺失时固定官方安装器） |
 | Asia/Shanghai 镜像测速 | 目标稳定 | 目标稳定 | 目标稳定 | 目标稳定 | Homebrew 单独适配 |
 | 基础中英/CJK/Emoji 字体 | 目标稳定 | 目标稳定 | 目标稳定 | 目标稳定 | 补充字体，不替换系统字体 |
 | JetBrains Mono Nerd Font | 目标稳定 | 目标稳定 | 目标稳定 | 目标稳定 | 目标稳定 |
@@ -34,13 +35,13 @@
 | 字体 + Fontconfig | 已实现，待 VM | 已实现，待 VM | 已实现，待 VM | 已实现，待 VM | Homebrew 探测已验证 |
 | Linux TTY | 已实现，待 VM | 已实现，待 VM | 已实现，待 VM | 已实现，待 VM | 不适用 |
 | Zsh + Starship 配置 | 已实现，待 VM | 已实现，待 VM | 已实现，待 VM | 已实现，待 VM | dry-run 已验证 |
-| Ghostty 安装 | Arch `extra`，待 VM | 官网收录社区 `.deb`，实验性 | 仓库优先/官网收录社区 `.deb` 回退，实验性 | 官网收录 COPR，实验性 | Homebrew cask，待 apply 验证 |
+| Ghostty 安装 | Arch `extra`，待 VM | 仓库优先/官网收录社区 `.deb` 回退，实验性 | 仓库优先/官网收录社区 `.deb` 回退，实验性 | 官网收录 COPR，实验性 | 官方 Homebrew cask，待 apply 验证 |
 | Fcitx5/鼠须管前端 | 已实现，待 VM | 已实现，待 VM | 已实现，待 VM | 已实现，待 VM | Homebrew 探测已验证 |
 | 三种 Rime 方案 | 已实现，待真机 | 已实现，待真机 | 已实现，待真机 | 已实现，待真机 | 已实现，待 apply |
 | 桌面会话/Chromium 兼容 | 已实现，待各桌面 | 已实现，待各桌面 | 已实现，待各桌面 | 已实现，待各桌面 | 不适用 Linux 变量 |
 | Niri + DMS | 交给 SHORiN 外部模块 | 固定源码内部组件，待复验 | 26.04+ 实验性 | COPR 实验性 | 不适用 |
 
-Linux Nerd Font 和缺少仓库包时的 Starship 使用固定 release 及 SHA-256。Debian/Ubuntu 社区 Ghostty `.deb` 同样固定版本与 SHA-256，不执行浮动 `HEAD` 管道脚本。锁定值在 `locks/downloads.env`。
+Linux Nerd Font 和缺少仓库包时的 Starship 使用固定 release 及 SHA-256。Ghostty 优先使用发行版或官方包；没有官方包时允许采用 Ghostty 官网列出的安装渠道或命令。当前 Debian/Ubuntu 回退固定官网收录的社区 `.deb` 版本和 SHA-256，Fedora 使用官网收录的 COPR；不执行无法复现的浮动 `HEAD` 管道脚本。锁定值在 `locks/downloads.env`。
 
 ## 统一默认项
 
@@ -133,7 +134,7 @@ Chrome/Chromium 提供三种策略：自动兼容、原生 Wayland、XWayland �
 
 - 不提供 Snapper、TTY 或 Niri。
 - 提供 Terminal、补充字体和鼠须管 Rime 方案。
-- Homebrew 是否存在、是否需要安装及 Command Line Tools 前置条件必须在计划预览中说明。
+- Homebrew 是否存在、固定官方安装器及 Command Line Tools 前置条件必须在计划预览中说明。
 - 鼠须管首次安装后可能需要注销重新登录，运行状态应标记为等待重新登录而不是失败。
 
 ## 尚未确定
@@ -141,5 +142,4 @@ Chrome/Chromium 提供三种策略：自动兼容、原生 Wayland、XWayland �
 - 每个平台的最低支持版本。
 - Ubuntu Btrfs/Snapper 进入正式范围的条件。
 - Fedora Niri/DMS 从实验性提升为稳定所需的验证清单。
-- Homebrew 自动安装是否默认启用。
 - ARM Linux 是否与 x86_64 同期达到稳定支持。

@@ -10,6 +10,7 @@
   "default_selected": true,
   "order": 10,
   "platforms": ["arch", "debian", "ubuntu", "fedora", "macos"],
+  "requires": ["system.package-manager"],
   "provides": ["system.repositories.ready"],
   "assets": [],
   "adapters": {

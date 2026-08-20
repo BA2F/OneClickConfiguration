@@ -16,13 +16,13 @@
 
 ## 阶段 0：契约与工程基础
 
-- 定稿项目名称、命令名和许可证。
-- 建立 Go module、Bubble Tea 最小 TUI 和 release 构建。
-- 定稿模块 manifest schema 与标准结果 schema。
-- 实现系统探测、计划器、假适配器和 dry-run。
-- 实现运行记录、结构化日志、原子状态写入和脱敏。
-- 实现配置资产部署器与临时文件系统测试。
-- 实现 sudo 一次认证、保活、失效和取消流程。
+- 已确定项目名 `OneClickConfiguration` 与命令 `oneclick`；公开许可证仍由维护者决定。
+- 已建立 Go module、Bubble Tea TUI、四平台预编译 release 和校验引导。
+- 已落地模块 manifest 与标准结果协议。
+- 已实现系统探测、计划器、平台适配器、计划预览和 dry-run。
+- 已实现运行记录、结构化日志、原子状态写入和脱敏。
+- 已实现配置资产部署器、备份和临时文件系统测试。
+- 已实现 sudo 一次认证、保活、失效和销毁流程。
 
 完成条件：不安装任何软件，也能对多个模拟平台生成确定计划，安全处理中断并导出诊断包。
 
@@ -76,7 +76,7 @@
 
 ## 近期未决事项
 
-已由原型确定：仓库暂用 `OneClickConfiguration`，CLI 为 `oneclick`；Go module 最低语言版本是 1.24，当前 Bubble Tea 固定为 v2.0.9；配置资产随同一个 release 数据目录发布，并由模块清单引用。Go/依赖升级由单独提交完成，必须通过测试和 TUI 冒烟检查。
+已由实现确定：仓库使用 `OneClickConfiguration`，CLI 为 `oneclick`；Go module 最低语言版本是 1.25，当前 Bubble Tea 固定为 v2.0.9；配置资产随同一个 release 数据目录发布，并由模块清单引用。Homebrew 缺失时下载并校验固定提交的官方安装器，由普通用户执行。Go/依赖升级由单独提交完成，必须通过测试和 TUI 冒烟检查。
 
 仍未确定：
 
@@ -84,13 +84,12 @@
 2. 模块清单和标准结果的最终 schema。
 3. 发布签名使用 minisign、cosign 或其他方案。
 4. 各平台最低支持版本及支持生命周期。
-5. Homebrew 缺失时是否默认引导安装；当前组件会明确失败并保留恢复入口，不静默执行 Homebrew 在线安装脚本。
-6. v1 是否把 Linux arm64 与 amd64 同时标为稳定；当前下载锁已覆盖二者。
-7. 中文 UI 是否为唯一首发语言，还是同时提供英文。
-8. Fedora/Ubuntu Niri + DMS 进入稳定范围的验收条件。
-9. Ubuntu Btrfs/Snapper 是否进入后续正式范围。
-10. 应用目录首版包含哪些软件分类。
+5. v1 是否把 Linux arm64 与 amd64 同时标为稳定；当前下载锁已覆盖二者。
+6. 中文 UI 是否为唯一首发语言，还是同时提供英文。
+7. Fedora/Ubuntu Niri + DMS 进入稳定范围的验收条件。
+8. Ubuntu Btrfs/Snapper 是否进入后续正式范围。
+9. 应用目录首版包含哪些软件分类。
 
 ## 下一项建议设计工作
 
-继续实现输入法与镜像组件，并用容器/虚拟机验证已经落地的字体与 Terminal 平台适配器。结构化阶段结果协议仍需在输入法的“需要重新登录”和快照事务进入后定稿。
+在 Arch、Debian、Ubuntu、Fedora 和 macOS 的可丢弃虚拟机/真机执行完整 apply 验收，重点覆盖包名、Niri 登录、输入法、Snapper 回滚、SHORiN 重启恢复及二次运行幂等性。Vim/Neovim 等扩展能力在核心矩阵通过后再作为独立组件加入。
