@@ -1,5 +1,7 @@
 #!/bin/sh
 set -eu
+LC_ALL=C
+export LC_ALL
 
 REPOSITORY=${OCC_REPOSITORY:-BA2F/OneClickConfiguration}
 
