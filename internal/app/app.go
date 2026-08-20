@@ -296,8 +296,15 @@ func parseSelection(value string, system domain.System, modules []domain.Module)
 	}
 	if value == "all" {
 		var selected []string
+		selectedGroups := make(map[string]bool)
 		for _, module := range modules {
 			if module.Supports(system.PlatformKey()) {
+				if module.SelectionGroup != "" {
+					if selectedGroups[module.SelectionGroup] || !module.DefaultSelected {
+						continue
+					}
+					selectedGroups[module.SelectionGroup] = true
+				}
 				selected = append(selected, module.ID)
 			}
 		}
@@ -348,7 +355,7 @@ func printPlan(out io.Writer, plan domain.Plan) {
 	fmt.Fprintln(out, "\n执行计划")
 	for index, item := range plan.Items {
 		privilege := ""
-		if item.Module.Privilege != "none" {
+		if item.Module.Privilege == "system" || item.Module.Privilege == "mixed" {
 			privilege = " · sudo"
 		}
 		fmt.Fprintf(out, "%2d. %-28s %s%s\n", index+1, item.Module.ID, item.Module.Name, privilege)

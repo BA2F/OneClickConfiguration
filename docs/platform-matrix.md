@@ -35,6 +35,9 @@
 | Linux TTY | 已实现，待 VM | 已实现，待 VM | 已实现，待 VM | 已实现，待 VM | 不适用 |
 | Zsh + Starship 配置 | 已实现，待 VM | 已实现，待 VM | 已实现，待 VM | 已实现，待 VM | dry-run 已验证 |
 | Ghostty 安装 | Arch `extra`，待 VM | 官网收录社区 `.deb`，实验性 | 仓库优先/官网收录社区 `.deb` 回退，实验性 | 官网收录 COPR，实验性 | Homebrew cask，待 apply 验证 |
+| Fcitx5/鼠须管前端 | 已实现，待 VM | 已实现，待 VM | 已实现，待 VM | 已实现，待 VM | Homebrew 探测已验证 |
+| 三种 Rime 方案 | 已实现，待真机 | 已实现，待真机 | 已实现，待真机 | 已实现，待真机 | 已实现，待 apply |
+| 桌面会话/Chromium 兼容 | 已实现，待各桌面 | 已实现，待各桌面 | 已实现，待各桌面 | 已实现，待各桌面 | 不适用 Linux 变量 |
 
 Linux Nerd Font 和缺少仓库包时的 Starship 使用固定 release 及 SHA-256。Debian/Ubuntu 社区 Ghostty `.deb` 同样固定版本与 SHA-256，不执行浮动 `HEAD` 管道脚本。锁定值在 `locks/downloads.env`。
 
@@ -79,7 +82,7 @@ Font Awesome 在各发行版版本可能不同。项目自身配置优先使用�
 - 雾凇拼音 + 万象语法模型。
 - 万象小鹤双拼。
 
-Linux 前端为 Fcitx5，macOS 前端为鼠须管。输入方案、语法模型、用户词典和平台前端应分别备份和验证。
+Linux 前端为 Fcitx5，macOS 前端为鼠须管。TUI 将三个方案作为 `rime.scheme` 单选组，选择新方案会自动取消旧方案；命令行 `--select all` 也只选择默认成员。万象 LTS 语法模型约 401 MiB，安装前要求至少 1 GiB 可用空间。
 
 ## 输入法桌面兼容策略
 

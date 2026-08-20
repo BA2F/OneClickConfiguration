@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "input.rime.wanxiang-flypy",
+  "name": "万象小鹤双拼 + 万象语法模型",
+  "description": "可选小鹤双拼方案。安装固定版本万象与 LTS 语法模型；模型下载约 401 MiB，至少需要 1 GiB 可用空间。保留用户词库。",
+  "category": "input-method",
+  "risk": "user-config",
+  "privilege": "user",
+  "failure_policy": "recoverable",
+  "default_selected": false,
+  "selection_group": "rime.scheme",
+  "platforms": ["arch", "debian", "ubuntu", "fedora", "macos"],
+  "requires": ["input.desktop.integration"],
+  "provides": ["input.rime.wanxiang-flypy"],
+  "conflicts": ["input.rime.wanxiang-full", "input.rime.ice-grammar"],
+  "assets": ["input-method/rime/wanxiang-flypy"],
+  "adapters": {
+    "arch": "adapters/common.sh",
+    "debian": "adapters/common.sh",
+    "ubuntu": "adapters/common.sh",
+    "fedora": "adapters/common.sh",
+    "macos": "adapters/common.sh"
+  },
+  "timeout_seconds": 3600
+}

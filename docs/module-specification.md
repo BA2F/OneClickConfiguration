@@ -91,7 +91,9 @@ font.emoji
 
 Shell 适配器不得把彩色人类文本作为唯一返回值。详细 stdout/stderr 进入日志，机器结果进入标准结果文件或标准输出通道；具体传输方式在首个执行器原型中决定。
 
-当前执行器记录每个阶段的日志、退出码和耗时。适配器非零退出默认产生 `failed_recoverable`；清单显式声明 `failure_policy: fatal` 时产生 `failed_fatal` 并停止后续修改。超时统一记为退出码 `124`。后续结构化结果文件协议会在需要表达 `changed=false`、警告、重登录或重启时扩展，不能以退出码零代替最终验证证据。
+当前执行器记录每个阶段的日志、退出码和耗时。适配器非零退出默认产生 `failed_recoverable`；清单显式声明 `failure_policy: fatal` 时产生 `failed_fatal` 并停止后续修改。超时统一记为退出码 `124`。执行器通过每个阶段独立的 `OCC_RESULT_FILE` 接收结构化 JSON，跨 probe/apply/verify 聚合 `changed`、摘要、警告、重新登录和重启要求；不能以退出码零代替最终验证证据。
+
+互斥配置方案可以声明 `selection_group`。TUI 使用单选交互，`--select all` 只采用该组的默认成员；计划器仍以 `conflicts` 做最终安全检查，防止显式命令行同时选择冲突方案。
 
 ## 状态集合
 

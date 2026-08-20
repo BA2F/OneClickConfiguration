@@ -25,8 +25,8 @@ assets/
     ├── fcitx5/
     ├── squirrel/
     └── rime/
-        ├── wanxiang-full-pinyin/
-        ├── rime-ice-wanxiang-grammar/
+        ├── wanxiang-full/
+        ├── ice-grammar/
         └── wanxiang-flypy/
 ```
 
@@ -117,6 +117,10 @@ TUI 提供：保持当前、Vim 基础版、Vim SHORiN 风格、Neovim 基础版
 - 用户词典默认只备份或保留，不能随静态资产覆盖。
 - Chrome/Chromium/Electron 参数属于兼容策略，不写入 Rime 资产。
 - 会话变量属于桌面集成，不写入 `.zshrc`。
+- Fcitx5 profile 使用 `create-if-missing`：全新系统默认加入 Rime，已有 profile 保留；若其中没有 Rime，运行结果给出警告而不是覆盖用户输入法组。
+- Rime 上游文件按文件 overlay 并逐个备份，不清空配置根；`*.userdb`、同步目录和其他未受管文件不会被删除。
+- `custom_phrase.txt` 使用 `create-if-missing`，避免升级时覆盖用户固定词条。
+- 约 401 MiB 的语法模型使用流式文件安装与 SHA-256 验证，避免通用资产部署器一次把新旧模型全部读入内存。
 
 ## 卸载与重新应用
 

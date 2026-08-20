@@ -2,6 +2,7 @@ package runner
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -83,13 +84,22 @@ func (e *Executor) Execute(ctx context.Context, plan domain.Plan, dryRun bool) e
 			moduleState.Phase = phase
 			_ = e.Store.SetModule(moduleState)
 			fmt.Fprintf(e.Out, "  - %s\n", phase)
-			if err := e.runPhase(ctx, plan.System, item, phase, logPath); err != nil {
+			phaseResult, err := e.runPhase(ctx, plan.System, item, phase, logPath)
+			if err != nil {
 				phaseErr = fmt.Errorf("%s: %w", phase, err)
 				break
 			}
-			if phase == "apply" {
+			if phaseResult.Changed != nil {
+				moduleState.Changed = moduleState.Changed || *phaseResult.Changed
+			} else if phase == "apply" {
 				moduleState.Changed = true
 			}
+			if phaseResult.Summary != "" {
+				moduleState.Summary = phaseResult.Summary
+			}
+			moduleState.Warnings = append(moduleState.Warnings, phaseResult.Warnings...)
+			moduleState.NeedsRelogin = moduleState.NeedsRelogin || phaseResult.NeedsRelogin
+			moduleState.NeedsReboot = moduleState.NeedsReboot || phaseResult.NeedsReboot
 		}
 
 		moduleState.EndedAt = time.Now()
@@ -116,9 +126,23 @@ func (e *Executor) Execute(ctx context.Context, plan domain.Plan, dryRun bool) e
 			moduleState.Summary = "probe succeeded; no changes made"
 			fmt.Fprintln(e.Out, "  [ok] dry-run probe completed")
 		} else {
-			moduleState.Status = domain.StatusSuccess
-			moduleState.Summary = "apply and verification succeeded"
-			fmt.Fprintln(e.Out, "  [ok] verified")
+			switch {
+			case moduleState.NeedsReboot:
+				moduleState.Status = domain.StatusWaitingReboot
+				fmt.Fprintln(e.Out, "  [ok] verified; reboot required")
+			case moduleState.NeedsRelogin:
+				moduleState.Status = domain.StatusWaitingRelogin
+				fmt.Fprintln(e.Out, "  [ok] verified; log out and back in")
+			case len(moduleState.Warnings) > 0:
+				moduleState.Status = domain.StatusSuccessWithWarnings
+				fmt.Fprintln(e.Out, "  [ok] verified with warnings")
+			default:
+				moduleState.Status = domain.StatusSuccess
+				fmt.Fprintln(e.Out, "  [ok] verified")
+			}
+			if moduleState.Summary == "" {
+				moduleState.Summary = "apply and verification succeeded"
+			}
 		}
 		if err := e.Store.SetModule(moduleState); err != nil {
 			return err
@@ -139,7 +163,7 @@ func (e *Executor) Execute(ctx context.Context, plan domain.Plan, dryRun bool) e
 	return nil
 }
 
-func (e *Executor) runPhase(parent context.Context, system domain.System, item domain.PlanItem, phase, logPath string) error {
+func (e *Executor) runPhase(parent context.Context, system domain.System, item domain.PlanItem, phase, logPath string) (domain.PhaseResult, error) {
 	timeout := item.Module.TimeoutSeconds
 	if timeout <= 0 {
 		timeout = 1800
@@ -149,7 +173,7 @@ func (e *Executor) runPhase(parent context.Context, system domain.System, item d
 
 	logFile, err := os.OpenFile(logPath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600)
 	if err != nil {
-		return err
+		return domain.PhaseResult{}, err
 	}
 	defer logFile.Close()
 	writer := io.MultiWriter(logFile)
@@ -160,6 +184,8 @@ func (e *Executor) runPhase(parent context.Context, system domain.System, item d
 	command.Stdout = writer
 	command.Stderr = writer
 	executable, _ := os.Executable()
+	resultPath := filepath.Join(e.Store.RunDir, "results", item.Module.ID+"."+phase+".json")
+	_ = os.Remove(resultPath)
 	command.Env = append(os.Environ(),
 		"OCC_MODULE_ID="+item.Module.ID,
 		"OCC_PLATFORM="+system.PlatformKey(),
@@ -180,17 +206,32 @@ func (e *Executor) runPhase(parent context.Context, system domain.System, item d
 		"OCC_RUN_DIR="+e.Store.RunDir,
 		"OCC_BACKUP_DIR="+filepath.Join(e.Store.RunDir, "backups"),
 		"OCC_CHANGE_MANIFEST="+filepath.Join(e.Store.RunDir, "changes", "manifest.json"),
+		"OCC_RESULT_FILE="+resultPath,
 	)
 	if err := command.Run(); err != nil {
 		if ctx.Err() == context.DeadlineExceeded {
-			return AdapterError{Code: 124, Message: fmt.Sprintf("timed out after %ds", timeout)}
+			return domain.PhaseResult{}, AdapterError{Code: 124, Message: fmt.Sprintf("timed out after %ds", timeout)}
 		}
 		if exit, ok := err.(*exec.ExitError); ok {
-			return AdapterError{Code: exit.ExitCode(), Message: fmt.Sprintf("adapter exited with code %d", exit.ExitCode())}
+			return domain.PhaseResult{}, AdapterError{Code: exit.ExitCode(), Message: fmt.Sprintf("adapter exited with code %d", exit.ExitCode())}
 		}
-		return err
+		return domain.PhaseResult{}, err
 	}
-	return nil
+	content, err := os.ReadFile(resultPath)
+	if os.IsNotExist(err) {
+		return domain.PhaseResult{}, nil
+	}
+	if err != nil {
+		return domain.PhaseResult{}, err
+	}
+	var result domain.PhaseResult
+	if err := json.Unmarshal(content, &result); err != nil {
+		return domain.PhaseResult{}, fmt.Errorf("decode adapter result: %w", err)
+	}
+	if result.Status == domain.StatusFailedRecoverable || result.Status == domain.StatusFailedFatal {
+		return result, AdapterError{Code: 1, Message: "adapter reported " + string(result.Status)}
+	}
+	return result, nil
 }
 
 func blockedBy(module domain.Module, failed map[string]bool, providers map[string]string) bool {

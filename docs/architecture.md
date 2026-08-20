@@ -74,7 +74,7 @@ flowchart TD
 │   ├── fonts/
 │   ├── terminal/
 │   ├── editor/
-│   ├── input-method/
+│   ├── input/
 │   ├── snapshots/
 │   └── desktop/
 ├── assets/

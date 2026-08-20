@@ -36,6 +36,7 @@ type Module struct {
 	Privilege       string            `json:"privilege"`
 	FailurePolicy   string            `json:"failure_policy,omitempty"`
 	DefaultSelected bool              `json:"default_selected"`
+	SelectionGroup  string            `json:"selection_group,omitempty"`
 	ExperimentalOn  []string          `json:"experimental_on,omitempty"`
 	Platforms       []string          `json:"platforms"`
 	Requires        []string          `json:"requires,omitempty"`
@@ -125,9 +126,21 @@ type ModuleState struct {
 	Error          string    `json:"error,omitempty"`
 	ExitCode       int       `json:"exit_code,omitempty"`
 	DurationMillis int64     `json:"duration_millis,omitempty"`
+	Warnings       []string  `json:"warnings,omitempty"`
+	NeedsRelogin   bool      `json:"needs_relogin,omitempty"`
+	NeedsReboot    bool      `json:"needs_reboot,omitempty"`
 	LogPath        string    `json:"log_path,omitempty"`
 	StartedAt      time.Time `json:"started_at,omitempty"`
 	EndedAt        time.Time `json:"ended_at,omitempty"`
+}
+
+type PhaseResult struct {
+	Status       Status   `json:"status,omitempty"`
+	Changed      *bool    `json:"changed,omitempty"`
+	Summary      string   `json:"summary,omitempty"`
+	Warnings     []string `json:"warnings,omitempty"`
+	NeedsRelogin bool     `json:"needs_relogin,omitempty"`
+	NeedsReboot  bool     `json:"needs_reboot,omitempty"`
 }
 
 type RunState struct {

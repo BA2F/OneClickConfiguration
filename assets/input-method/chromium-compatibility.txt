@@ -1,0 +1,19 @@
+Chromium / Chrome 输入法兼容提示
+
+默认先使用发行版提供的浏览器启动方式；不要在所有桌面全局强制同一组 Ozone 参数。
+
+浏览器运行于 X11/XWayland 且无法输入时，可先从终端验证：
+  env GTK_IM_MODULE=fcitx google-chrome
+  env GTK_IM_MODULE=fcitx chromium
+
+原生 Wayland 可尝试：
+  --enable-features=UseOzonePlatform --ozone-platform=wayland --enable-wayland-ime
+
+KWin Wayland 需要时追加：
+  --wayland-text-input-version=1
+
+支持 text-input-v3 的合成器需要时追加：
+  --wayland-text-input-version=3
+
+若原生 Wayland 仍无法输入，移除上述参数，使用浏览器默认的 XWayland 路径。
+来源：https://fcitx-im.org/wiki/Using_Fcitx_5_on_Wayland

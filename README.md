@@ -1,6 +1,6 @@
 # OneClickConfiguration
 
-面向 Arch Linux、Debian、Ubuntu、Fedora 和 macOS 的新系统初始化与桌面配置工具。目前是可运行的早期开发版：Go/Bubble Tea 编排器、TUI、执行计划、错误隔离、恢复入口，以及字体和默认 Terminal 组件已经落地；输入法、快照、Niri/DMS、镜像和 SHORiN 外部集成仍在实现。
+面向 Arch Linux、Debian、Ubuntu、Fedora 和 macOS 的新系统初始化与桌面配置工具。目前是可运行的开发版：Go/Bubble Tea 编排器、TUI、执行计划、错误隔离、恢复入口，以及字体、默认 Terminal 和跨平台 Rime 输入法组件已经落地；快照、Niri/DMS、镜像和 SHORiN 外部集成仍在实现。
 
 项目目标是通过美观的 TUI 生成可审查的执行计划，让用户自行勾选字体、终端、输入法、快照、桌面环境和应用配置；执行过程必须支持日志、配置备份、错误隔离、断点续跑、单模块重试和脱敏 AI 诊断包。
 
@@ -22,6 +22,7 @@
 - [平台与功能矩阵](./docs/platform-matrix.md)
 - [TUI 与用户流程](./docs/tui-ux.md)
 - [配置资产管理](./docs/configuration-assets.md)
+- [输入法实现与兼容策略](./docs/input-method.md)
 - [镜像与快照设计](./docs/mirrors-and-snapshots.md)
 - [Niri + DMS 桌面设计](./docs/niri-dms.md)
 - [SHORiN 借鉴与集成](./docs/shorin-integration.md)

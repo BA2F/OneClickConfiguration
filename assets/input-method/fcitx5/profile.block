@@ -1,0 +1,5 @@
+if [ -r "$HOME/.config/environment.d/90-oneclick-input-method.conf" ]; then
+  set -a
+  . "$HOME/.config/environment.d/90-oneclick-input-method.conf"
+  set +a
+fi

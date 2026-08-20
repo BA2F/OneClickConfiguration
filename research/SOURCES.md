@@ -68,6 +68,11 @@
 - [Nerd Fonts v3.5.0](https://github.com/ryanoasis/nerd-fonts/releases/tag/v3.5.0)：锁定 JetBrainsMono `tar.xz` 及发布资产 SHA-256。
 - [mkasberg/ghostty-ubuntu](https://github.com/mkasberg/ghostty-ubuntu)：核对提交 `6e93ad7bb4994e02c8fc18ab2e64c9d5ba8cece9`。官网列出的浮动安装脚本最终下载最新 `.deb`；本项目没有复制或直接执行该脚本，而是固定其 `1.3.1-0-ppa2` 发布资产及各平台 SHA-256。该社区仓库未提供独立 LICENSE 文件，所以只把它作为下载渠道参考，不复制其源码。
 - [Fedora Terminus](https://packages.fedoraproject.org/pkgs/terminus-fonts/terminus-fonts-console/)、[Font Awesome](https://packages.fedoraproject.org/pkgs/fontawesome-fonts/fontawesome-fonts-all/) 和 [JetBrains Mono](https://packages.fedoraproject.org/pkgs/jetbrains-mono-fonts/jetbrains-mono-fonts-all/)：核对 Fedora 包名。
+- [Fcitx5 Wayland 指南](https://fcitx-im.org/wiki/Using_Fcitx_5_on_Wayland/en)：核对 KDE、GNOME、其他 Wayland 会话的环境变量边界，以及 Chromium 原生 Wayland/XWayland 参数。实现不统一改写浏览器启动器。
+- [Fedora fcitx5](https://packages.fedoraproject.org/pkgs/fcitx5/fcitx5/)、[fcitx5-rime](https://packages.fedoraproject.org/pkgs/fcitx5-rime/fcitx5-rime/)、[fcitx5-gtk](https://packages.fedoraproject.org/pkgs/fcitx5-gtk/fcitx5-gtk/) 和 [fcitx5-qt](https://packages.fedoraproject.org/pkgs/fcitx5-qt/fcitx5-qt/)：核对 Fedora 43–45 包可用性。
+- [万象拼音](https://github.com/amzxyz/rime-wanxiang)：固定标准版 `v17.5.4` 发布资产，许可证 CC-BY-4.0；全拼与小鹤双拼通过上游 `wanxiang_algebra` patch 切换。
+- [万象语法模型](https://github.com/amzxyz/RIME-LMDG/releases)：固定 LTS `wanxiang-lts-zh-hans.gram`，约 401 MiB。
+- [雾凇拼音](https://github.com/iDvel/rime-ice)：固定提交 `c398c0d4526b012cb3b306f792089abed13e0413`，许可证 GPL-3.0-only，并按上游 recipe 接入万象语法模型。
 
 实现期下载锁位于 `locks/downloads.env`。更新锁必须同时更新版本、URL、SHA-256、读取日期并重新运行静态测试；不得只把 URL 改回 `latest`。
 

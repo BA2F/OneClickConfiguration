@@ -93,11 +93,18 @@ func (m Model) Update(message tea.Msg) (tea.Model, tea.Cmd) {
 			case " ":
 				module := m.modules[m.cursor]
 				if module.Supports(m.system.PlatformKey()) {
-					m.selected[module.ID] = !m.selected[module.ID]
+					m.toggle(module)
 				}
 			case "a":
+				selectedGroups := map[string]bool{}
 				for _, module := range m.modules {
 					if module.Supports(m.system.PlatformKey()) {
+						if module.SelectionGroup != "" {
+							if selectedGroups[module.SelectionGroup] || !module.DefaultSelected {
+								continue
+							}
+							selectedGroups[module.SelectionGroup] = true
+						}
 						m.selected[module.ID] = true
 					}
 				}
@@ -163,6 +170,12 @@ func (m Model) selectView() string {
 		if m.selected[module.ID] {
 			mark = green("[✓]")
 		}
+		if module.SelectionGroup != "" {
+			mark = "( )"
+			if m.selected[module.ID] {
+				mark = green("(●)")
+			}
+		}
 		line := fmt.Sprintf("%s%s %s", pointer, mark, module.Name)
 		if !supported {
 			line = dim(fmt.Sprintf("%s[-] %s (此平台不支持)", pointer, module.Name))
@@ -177,6 +190,18 @@ func (m Model) selectView() string {
 	b.WriteString("\n")
 	b.WriteString(dim("↑/↓ 或 j/k 移动 · Space 选择 · a 全选 · n 清空 · Enter 查看计划 · q 退出\n"))
 	return b.String()
+}
+
+func (m *Model) toggle(module domain.Module) {
+	wasSelected := m.selected[module.ID]
+	if module.SelectionGroup != "" && !wasSelected {
+		for _, candidate := range m.modules {
+			if candidate.SelectionGroup == module.SelectionGroup {
+				delete(m.selected, candidate.ID)
+			}
+		}
+	}
+	m.selected[module.ID] = !wasSelected
 }
 
 func (m Model) planView() string {

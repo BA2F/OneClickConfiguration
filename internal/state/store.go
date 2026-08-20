@@ -28,7 +28,7 @@ func New(system domain.System, selected []string, plan domain.Plan) (*Store, err
 	runID := fmt.Sprintf("%s-%d", time.Now().Format("20060102-150405"), os.Getpid())
 	runDir := filepath.Join(root, "runs", runID)
 	logsDir := filepath.Join(runDir, "logs")
-	for _, dir := range []string{logsDir, filepath.Join(runDir, "errors"), filepath.Join(runDir, "backups"), filepath.Join(runDir, "changes")} {
+	for _, dir := range []string{logsDir, filepath.Join(runDir, "errors"), filepath.Join(runDir, "results"), filepath.Join(runDir, "backups"), filepath.Join(runDir, "changes")} {
 		if err := os.MkdirAll(dir, 0o700); err != nil {
 			return nil, fmt.Errorf("create run directory: %w", err)
 		}

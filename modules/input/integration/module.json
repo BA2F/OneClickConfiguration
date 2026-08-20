@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "input.integration",
+  "name": "输入法桌面会话与浏览器兼容配置",
+  "description": "按 X11、KDE Wayland、GNOME Wayland 或其他 Wayland 部署安全的 Fcitx5 变量、启动项和 Chromium 兼容指引。KDE 不强设 GTK/QT 单一模块。",
+  "category": "input-method",
+  "risk": "user-config",
+  "privilege": "user",
+  "failure_policy": "recoverable",
+  "default_selected": true,
+  "platforms": ["arch", "debian", "ubuntu", "fedora", "macos"],
+  "requires": ["input.rime.frontend"],
+  "provides": ["input.desktop.integration"],
+  "assets": ["input-method/fcitx5", "input-method/chromium-compatibility.txt"],
+  "adapters": {
+    "arch": "adapters/linux.sh",
+    "debian": "adapters/linux.sh",
+    "ubuntu": "adapters/linux.sh",
+    "fedora": "adapters/linux.sh",
+    "macos": "adapters/macos.sh"
+  },
+  "timeout_seconds": 300
+}

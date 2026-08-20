@@ -8,6 +8,33 @@ occ_sudo() {
   fi
 }
 
+occ_json_escape() {
+  awk 'BEGIN { ORS="" } { if (NR > 1) printf "\\n"; gsub(/\\/, "\\\\"); gsub(/\"/, "\\\""); printf "%s", $0 }'
+}
+
+occ_result() {
+  result_status=$1
+  result_changed=$2
+  result_relogin=$3
+  result_reboot=$4
+  result_summary=$5
+  escaped_summary=$(printf '%s' "$result_summary" | occ_json_escape)
+  printf '{"status":"%s","changed":%s,"summary":"%s","needs_relogin":%s,"needs_reboot":%s}\n' \
+    "$result_status" "$result_changed" "$escaped_summary" "$result_relogin" "$result_reboot" > "$OCC_RESULT_FILE"
+}
+
+occ_result_warning() {
+  result_changed=$1
+  result_relogin=$2
+  result_reboot=$3
+  result_summary=$4
+  result_warning=$5
+  escaped_summary=$(printf '%s' "$result_summary" | occ_json_escape)
+  escaped_warning=$(printf '%s' "$result_warning" | occ_json_escape)
+  printf '{"status":"success_with_warnings","changed":%s,"summary":"%s","warnings":["%s"],"needs_relogin":%s,"needs_reboot":%s}\n' \
+    "$result_changed" "$escaped_summary" "$escaped_warning" "$result_relogin" "$result_reboot" > "$OCC_RESULT_FILE"
+}
+
 occ_load_locks() {
   lock_file="$OCC_DATA_DIR/locks/downloads.env"
   if [ ! -f "$lock_file" ]; then
@@ -83,6 +110,51 @@ occ_deploy_tree() {
     --asset-root "$OCC_ASSET_DIR" \
     --backup-root "$OCC_BACKUP_DIR" \
     --manifest "$OCC_CHANGE_MANIFEST"
+}
+
+occ_deploy_external_tree() {
+  source_path=$1
+  target_path=$2
+  source_root=$3
+  "$OCC_EXECUTABLE" internal deploy \
+    --source "$source_path" \
+    --target "$target_path" \
+    --mode overlay \
+    --tree \
+    --module "$OCC_MODULE_ID" \
+    --home "$OCC_TARGET_HOME" \
+    --asset-root "$source_root" \
+    --backup-root "$OCC_BACKUP_DIR" \
+    --manifest "$OCC_CHANGE_MANIFEST"
+}
+
+occ_deploy_external_file() {
+  source_path=$1
+  target_path=$2
+  source_root=$3
+  deploy_mode=${4:-overlay}
+  "$OCC_EXECUTABLE" internal deploy \
+    --source "$source_path" \
+    --target "$target_path" \
+    --mode "$deploy_mode" \
+    --module "$OCC_MODULE_ID" \
+    --home "$OCC_TARGET_HOME" \
+    --asset-root "$source_root" \
+    --backup-root "$OCC_BACKUP_DIR" \
+    --manifest "$OCC_CHANGE_MANIFEST"
+}
+
+occ_available_kib() {
+  df -Pk "$OCC_TARGET_HOME" | awk 'NR == 2 { print $4 }'
+}
+
+occ_require_free_kib() {
+  required_kib=$1
+  available_kib=$(occ_available_kib)
+  if [ -z "$available_kib" ] || [ "$available_kib" -lt "$required_kib" ]; then
+    printf 'insufficient free space: need at least %s KiB, available %s KiB\n' "$required_kib" "${available_kib:-unknown}" >&2
+    return 1
+  fi
 }
 
 occ_backup_system_file() {
