@@ -32,6 +32,14 @@ type options struct {
 }
 
 func Run(ctx context.Context, args []string, version string, stdin io.Reader, stdout, stderr io.Writer) error {
+	if len(args) > 0 {
+		switch args[0] {
+		case "retry", "resume", "diagnose":
+			return runRecovery(ctx, args[0], args[1:], stdin, stdout, stderr)
+		case "bundle":
+			return runBundle(args[1:], stdout)
+		}
+	}
 	opts, err := parseOptions(args, stderr)
 	if err != nil {
 		return err
@@ -78,9 +86,18 @@ func Run(ctx context.Context, args []string, version string, stdin io.Reader, st
 	}
 
 	dryRun := action == tui.ActionDryRun
+	return executePlan(ctx, dataDir, system, plan, dryRun, opts.json, nil, stdin, stdout, stderr)
+}
+
+func executePlan(ctx context.Context, dataDir string, system domain.System, plan domain.Plan, dryRun, asJSON bool, recovery any, stdin io.Reader, stdout, stderr io.Writer) error {
 	runStore, err := state.New(system, plan.Selected, plan)
 	if err != nil {
 		return fmt.Errorf("create run state: %w", err)
+	}
+	if recovery != nil {
+		if err := runStore.WriteJSON("recovery.json", recovery); err != nil {
+			return fmt.Errorf("record recovery origin: %w", err)
+		}
 	}
 	if plan.NeedsPrivilege() && !dryRun {
 		fmt.Fprintln(stdout, "需要管理员权限；密码只交给 sudo 校验，本程序不会读取或保存密码。")
@@ -94,7 +111,7 @@ func Run(ctx context.Context, args []string, version string, stdin io.Reader, st
 	executor := &runner.Executor{DataDir: dataDir, Out: stdout, Store: runStore}
 	runErr := executor.Execute(ctx, plan, dryRun)
 	result := runStore.State
-	if opts.json {
+	if asJSON {
 		_ = writeJSON(stdout, result)
 	} else {
 		printResult(stdout, result, runStore.RunDir)
@@ -102,6 +119,77 @@ func Run(ctx context.Context, args []string, version string, stdin io.Reader, st
 	if runErr != nil {
 		return fmt.Errorf("configuration completed with errors: %w", runErr)
 	}
+	return nil
+}
+
+func runRecovery(ctx context.Context, command string, args []string, stdin io.Reader, stdout, stderr io.Writer) error {
+	dryRun := false
+	if len(args) > 0 && args[len(args)-1] == "--dry-run" {
+		dryRun = true
+		args = args[:len(args)-1]
+	}
+	if (command == "retry" && len(args) != 2) || (command != "retry" && len(args) != 1) {
+		return fmt.Errorf("usage: oneclick %s <run-dir>%s [--dry-run]", command, map[bool]string{true: " <module-id>"}[command == "retry"])
+	}
+	previous, err := state.LoadRun(args[0])
+	if err != nil {
+		return err
+	}
+	system, err := detect.System()
+	if err != nil {
+		return err
+	}
+	if system.PlatformKey() != previous.System.PlatformKey() || system.Arch != previous.System.Arch {
+		return fmt.Errorf("run belongs to %s/%s, current system is %s/%s", previous.System.PlatformKey(), previous.System.Arch, system.PlatformKey(), system.Arch)
+	}
+	dataDir, err := catalog.FindDataDir("")
+	if err != nil {
+		return err
+	}
+	modules, err := catalog.Load(dataDir)
+	if err != nil {
+		return err
+	}
+	var selected []string
+	switch command {
+	case "retry":
+		selected = []string{args[1]}
+	case "diagnose":
+		selected = []string{"system.diagnostics"}
+		dryRun = true
+	case "resume":
+		for id, module := range previous.State.Modules {
+			if module.Status != domain.StatusSuccess && module.Status != domain.StatusSuccessWithWarnings {
+				selected = append(selected, id)
+			}
+		}
+		if len(selected) == 0 {
+			fmt.Fprintln(stdout, "原运行没有待恢复组件。")
+			return nil
+		}
+	}
+	plan, err := planner.Build(system, modules, selected)
+	if err != nil {
+		return err
+	}
+	printPlan(stdout, plan)
+	recovery := map[string]any{"command": command, "source_run_id": previous.State.RunID, "source_run_dir": previous.Dir}
+	return executePlan(ctx, dataDir, system, plan, dryRun, false, recovery, stdin, stdout, stderr)
+}
+
+func runBundle(args []string, stdout io.Writer) error {
+	if len(args) < 1 || len(args) > 2 {
+		return errors.New("usage: oneclick bundle <run-dir> [output.tar.gz]")
+	}
+	output := ""
+	if len(args) == 2 {
+		output = args[1]
+	}
+	path, err := state.ExportBundle(args[0], output)
+	if err != nil {
+		return fmt.Errorf("export diagnostic bundle: %w", err)
+	}
+	fmt.Fprintf(stdout, "脱敏诊断包：%s\n", path)
 	return nil
 }
 

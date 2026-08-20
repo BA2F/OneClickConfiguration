@@ -90,5 +90,8 @@ func validate(module domain.Module) error {
 	if len(module.Platforms) == 0 || len(module.Adapters) == 0 {
 		return fmt.Errorf("platforms and adapters are required")
 	}
+	if module.FailurePolicy != "" && module.FailurePolicy != "recoverable" && module.FailurePolicy != "fatal" {
+		return fmt.Errorf("failure_policy must be recoverable or fatal")
+	}
 	return nil
 }

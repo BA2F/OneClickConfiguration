@@ -34,6 +34,7 @@ type Module struct {
 	Category        string            `json:"category"`
 	Risk            string            `json:"risk"`
 	Privilege       string            `json:"privilege"`
+	FailurePolicy   string            `json:"failure_policy,omitempty"`
 	DefaultSelected bool              `json:"default_selected"`
 	ExperimentalOn  []string          `json:"experimental_on,omitempty"`
 	Platforms       []string          `json:"platforms"`
@@ -116,15 +117,17 @@ const (
 )
 
 type ModuleState struct {
-	ID        string    `json:"id"`
-	Status    Status    `json:"status"`
-	Phase     string    `json:"phase,omitempty"`
-	Changed   bool      `json:"changed,omitempty"`
-	Summary   string    `json:"summary,omitempty"`
-	Error     string    `json:"error,omitempty"`
-	LogPath   string    `json:"log_path,omitempty"`
-	StartedAt time.Time `json:"started_at,omitempty"`
-	EndedAt   time.Time `json:"ended_at,omitempty"`
+	ID             string    `json:"id"`
+	Status         Status    `json:"status"`
+	Phase          string    `json:"phase,omitempty"`
+	Changed        bool      `json:"changed,omitempty"`
+	Summary        string    `json:"summary,omitempty"`
+	Error          string    `json:"error,omitempty"`
+	ExitCode       int       `json:"exit_code,omitempty"`
+	DurationMillis int64     `json:"duration_millis,omitempty"`
+	LogPath        string    `json:"log_path,omitempty"`
+	StartedAt      time.Time `json:"started_at,omitempty"`
+	EndedAt        time.Time `json:"ended_at,omitempty"`
 }
 
 type RunState struct {

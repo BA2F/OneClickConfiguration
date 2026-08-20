@@ -16,6 +16,8 @@ type Store struct {
 	RunDir  string
 	LogsDir string
 	State   domain.RunState
+	System  domain.System
+	Plan    domain.Plan
 }
 
 func New(system domain.System, selected []string, plan domain.Plan) (*Store, error) {
@@ -42,6 +44,8 @@ func New(system domain.System, selected []string, plan domain.Plan) (*Store, err
 			UpdatedAt: now,
 			Modules:   map[string]domain.ModuleState{},
 		},
+		System: system,
+		Plan:   plan,
 	}
 	for _, item := range plan.Items {
 		store.State.Modules[item.Module.ID] = domain.ModuleState{ID: item.Module.ID, Status: domain.StatusPending}
@@ -53,6 +57,9 @@ func New(system domain.System, selected []string, plan domain.Plan) (*Store, err
 		return nil, err
 	}
 	if err := store.WriteJSON("resolved-plan.json", plan); err != nil {
+		return nil, err
+	}
+	if err := store.WriteJSON(filepath.Join("changes", "manifest.json"), []any{}); err != nil {
 		return nil, err
 	}
 	if err := store.SaveState(); err != nil {
@@ -70,7 +77,14 @@ func (s *Store) SetModule(module domain.ModuleState) error {
 func (s *Store) Complete() error {
 	s.State.Completed = true
 	s.State.UpdatedAt = time.Now()
-	return s.SaveState()
+	if err := s.SaveState(); err != nil {
+		return err
+	}
+	return s.WriteReports()
+}
+
+func (s *Store) WriteError(module domain.ModuleState) error {
+	return s.WriteJSON(filepath.Join("errors", module.ID+".json"), module)
 }
 
 func (s *Store) SaveState() error {

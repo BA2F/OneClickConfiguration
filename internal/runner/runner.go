@@ -2,11 +2,13 @@ package runner
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sort"
 	"strings"
 	"time"
 
@@ -20,8 +22,25 @@ type Executor struct {
 	Store   *state.Store
 }
 
+type RunError struct {
+	Failed []string
+}
+
+type AdapterError struct {
+	Code    int
+	Message string
+}
+
+func (e AdapterError) Error() string { return e.Message }
+
+func (e RunError) Error() string {
+	return "failed modules: " + strings.Join(e.Failed, ", ")
+}
+
 func (e *Executor) Execute(ctx context.Context, plan domain.Plan, dryRun bool) error {
 	failed := map[string]bool{}
+	failedIDs := make([]string, 0)
+	fatalFailure := false
 	providers := map[string]string{}
 	for _, item := range plan.Items {
 		for _, capability := range item.Module.Provides {
@@ -30,6 +49,14 @@ func (e *Executor) Execute(ctx context.Context, plan domain.Plan, dryRun bool) e
 	}
 
 	for _, item := range plan.Items {
+		if fatalFailure {
+			moduleState := domain.ModuleState{ID: item.Module.ID, Status: domain.StatusBlockedDependency, Summary: "not run after a fatal module failure"}
+			if err := e.Store.SetModule(moduleState); err != nil {
+				return err
+			}
+			fmt.Fprintf(e.Out, "[blocked] %s (fatal failure)\n", item.Module.Name)
+			continue
+		}
 		if blockedBy(item.Module, failed, providers) {
 			moduleState := domain.ModuleState{ID: item.Module.ID, Status: domain.StatusBlockedDependency, Summary: "dependency failed"}
 			if err := e.Store.SetModule(moduleState); err != nil {
@@ -66,11 +93,23 @@ func (e *Executor) Execute(ctx context.Context, plan domain.Plan, dryRun bool) e
 		}
 
 		moduleState.EndedAt = time.Now()
+		moduleState.DurationMillis = moduleState.EndedAt.Sub(started).Milliseconds()
 		if phaseErr != nil {
 			moduleState.Error = phaseErr.Error()
 			moduleState.Summary = "module failed; inspect log and retry this module"
-			moduleState.Status = domain.StatusFailedRecoverable
+			var adapterErr AdapterError
+			if errors.As(phaseErr, &adapterErr) {
+				moduleState.ExitCode = adapterErr.Code
+			}
+			if item.Module.FailurePolicy == "fatal" {
+				moduleState.Status = domain.StatusFailedFatal
+				moduleState.Summary = "fatal module failure; remaining modifications stopped"
+				fatalFailure = true
+			} else {
+				moduleState.Status = domain.StatusFailedRecoverable
+			}
 			failed[item.Module.ID] = true
+			failedIDs = append(failedIDs, item.Module.ID)
 			fmt.Fprintf(e.Out, "  [failed] %v\n", phaseErr)
 		} else if dryRun {
 			moduleState.Status = domain.StatusSuccess
@@ -84,8 +123,20 @@ func (e *Executor) Execute(ctx context.Context, plan domain.Plan, dryRun bool) e
 		if err := e.Store.SetModule(moduleState); err != nil {
 			return err
 		}
+		if phaseErr != nil {
+			if err := e.Store.WriteError(moduleState); err != nil {
+				return err
+			}
+		}
 	}
-	return e.Store.Complete()
+	if err := e.Store.Complete(); err != nil {
+		return err
+	}
+	if len(failedIDs) > 0 {
+		sort.Strings(failedIDs)
+		return RunError{Failed: failedIDs}
+	}
+	return nil
 }
 
 func (e *Executor) runPhase(parent context.Context, system domain.System, item domain.PlanItem, phase, logPath string) error {
@@ -113,6 +164,11 @@ func (e *Executor) runPhase(parent context.Context, system domain.System, item d
 		"OCC_PLATFORM="+system.PlatformKey(),
 		"OCC_OS="+system.OS,
 		"OCC_DISTRO="+system.Distro,
+		"OCC_ARCH="+system.Arch,
+		"OCC_TIMEZONE="+system.Timezone,
+		"OCC_DESKTOP="+system.Desktop,
+		"OCC_SESSION_TYPE="+system.Session,
+		"OCC_FILESYSTEM="+system.Filesystem,
 		"OCC_TARGET_USER="+system.TargetUser,
 		"OCC_TARGET_HOME="+system.TargetHome,
 		"OCC_DATA_DIR="+e.DataDir,
@@ -120,10 +176,10 @@ func (e *Executor) runPhase(parent context.Context, system domain.System, item d
 	)
 	if err := command.Run(); err != nil {
 		if ctx.Err() == context.DeadlineExceeded {
-			return fmt.Errorf("timed out after %ds", timeout)
+			return AdapterError{Code: 124, Message: fmt.Sprintf("timed out after %ds", timeout)}
 		}
 		if exit, ok := err.(*exec.ExitError); ok {
-			return fmt.Errorf("adapter exited with code %d", exit.ExitCode())
+			return AdapterError{Code: exit.ExitCode(), Message: fmt.Sprintf("adapter exited with code %d", exit.ExitCode())}
 		}
 		return err
 	}

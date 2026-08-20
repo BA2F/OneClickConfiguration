@@ -62,7 +62,7 @@ Linux 优先使用 `$XDG_STATE_HOME`，否则使用 `~/.local/state`。macOS 的
 
 ## 重试语义
 
-未来 CLI 名称尚未定稿，但必须提供以下能力：
+v1 CLI 已采用以下恢复入口：
 
 ```text
 resume <run-id>              从中断点重新探测并继续
@@ -72,7 +72,21 @@ bundle <run-id>              导出脱敏诊断包
 rollback <run-id>            进入配置备份或快照恢复流程
 ```
 
+当前实现接受运行目录而不是只接受短 ID，以免在多个状态根目录之间误选现场。例如：
+
+```text
+oneclick retry "/path/to/runs/<run-id>" terminal.zsh-ghostty-starship
+oneclick retry "/path/to/runs/<run-id>" terminal.zsh-ghostty-starship --dry-run
+oneclick resume "/path/to/runs/<run-id>"
+oneclick diagnose "/path/to/runs/<run-id>"
+oneclick bundle "/path/to/runs/<run-id>" [output.tar.gz]
+```
+
+`retry`、`resume` 和 `diagnose` 都创建新的运行目录，并在 `recovery.json` 中记录来源，不覆盖原现场。`bundle` 仅打包允许列表中的状态、摘要、错误和日志，并在写入压缩包前再次脱敏。`rollback` 要等配置资产恢复与 Snapper 事务完成后再开放，当前不会提供一个虚假的通用回滚命令。
+
 重试不能简单重复上次命令。执行器先重新运行 `probe`，根据当前真实状态生成缩小后的计划，再执行 `apply` 和 `verify`。
+
+模块清单可使用 `failure_policy: recoverable|fatal`。默认是可恢复：失败项的直接依赖会被阻塞，其他独立组件继续。只有快照安全保证、包管理器完整性等前置模块可以声明 `fatal`；它失败后执行器停止后续修改并把未运行组件写入状态文件。
 
 ## AI Agent 诊断包
 

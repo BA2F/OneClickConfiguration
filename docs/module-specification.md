@@ -39,6 +39,7 @@ provides:
 conflicts: []
 
 privilege: mixed
+failure_policy: recoverable
 reboot: false
 relogin: false
 assets:
@@ -89,6 +90,8 @@ font.emoji
 ```
 
 Shell 适配器不得把彩色人类文本作为唯一返回值。详细 stdout/stderr 进入日志，机器结果进入标准结果文件或标准输出通道；具体传输方式在首个执行器原型中决定。
+
+当前执行器记录每个阶段的日志、退出码和耗时。适配器非零退出默认产生 `failed_recoverable`；清单显式声明 `failure_policy: fatal` 时产生 `failed_fatal` 并停止后续修改。超时统一记为退出码 `124`。后续结构化结果文件协议会在需要表达 `changed=false`、警告、重登录或重启时扩展，不能以退出码零代替最终验证证据。
 
 ## 状态集合
 

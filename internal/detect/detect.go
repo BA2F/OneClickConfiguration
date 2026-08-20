@@ -32,7 +32,7 @@ func System() (domain.System, error) {
 		TargetUser: target.Username,
 		TargetHome: target.HomeDir,
 		Desktop:    firstNonEmpty(os.Getenv("XDG_CURRENT_DESKTOP"), os.Getenv("DESKTOP_SESSION")),
-		Session:    os.Getenv("XDG_SESSION_TYPE"),
+		Session:    firstNonEmpty(os.Getenv("XDG_SESSION_TYPE")),
 	}
 
 	if runtime.GOOS == "linux" {
@@ -90,7 +90,13 @@ func detectTimezone() string {
 
 func detectFilesystem() string {
 	if runtime.GOOS == "darwin" {
-		return commandOutput("stat", "-f", "%T", "/")
+		for _, line := range strings.Split(commandOutput("diskutil", "info", "/"), "\n") {
+			if strings.Contains(line, "Type (Bundle):") {
+				_, value, _ := strings.Cut(line, ":")
+				return strings.TrimSpace(value)
+			}
+		}
+		return "unknown"
 	}
 	output := commandOutput("findmnt", "-n", "-o", "FSTYPE", "/")
 	if output != "" {
